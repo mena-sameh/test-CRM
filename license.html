@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام التحقق الذكي | فحص التراخيص</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --primary-light: #a7f3d0;
+            --secondary: #ffffff;
+            --accent: #f0fdf4;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --shadow: 0 20px 40px rgba(16, 185, 129, 0.12);
+            --shadow-hover: 0 25px 50px rgba(16, 185, 129, 0.18);
+            --radius: 20px;
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #d1fae5 50%, #a7f3d0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            perspective: 1000px;
+        }
+
+        .card {
+            background: var(--secondary);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 40px 35px;
+            text-align: center;
+            transition: var(--transition);
+            transform-style: preserve-3d;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(16, 185, 129, 0.1);
+        }
+
+        .card:hover {
+            transform: translateY(-10px) rotateX(2deg);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(to right, var(--primary), #34d399, #a7f3d0);
+            z-index: 10;
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.05) 0%, transparent 70%);
+            z-index: 0;
+        }
+
+        .logo {
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), #34d399);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.2);
+            transition: var(--transition);
+        }
+
+        .logo-icon i {
+            font-size: 36px;
+            color: white;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .logo p {
+            font-size: 16px;
+            color: var(--text-light);
+            font-weight: 400;
+        }
+
+        .saved-code-section {
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .saved-code {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            transition: var(--transition);
+        }
+
+        .saved-code:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .saved-code-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .saved-code-header i {
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        .saved-code-text {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 16px;
+            letter-spacing: 1px;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .saved-code-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-expired {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .use-saved-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .use-saved-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.2);
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 30px;
+            z-index: 2;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-size: 20px;
+            z-index: 3;
+        }
+
+        input {
+            width: 100%;
+            padding: 18px 60px 18px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'Tajawal', sans-serif;
+            transition: var(--transition);
+            background: var(--accent);
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        input::placeholder {
+            color: #9ca3af;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 18px 30px;
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'Tajawal', sans-serif;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.25);
+            position: relative;
+            overflow: hidden;
+            z-index: 2;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.35);
+            background: linear-gradient(135deg, var(--primary-dark), #047857);
+        }
+
+        .btn:active {
+            transform: translateY(-2px);
+        }
+
+        .btn i {
+            font-size: 20px;
+            transition: var(--transition);
+        }
+
+        .btn:hover i {
+            transform: translateX(5px);
+        }
+
+        .result-container {
+            margin-top: 30px;
+            position: relative;
+            z-index: 2;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .result-container.show {
+            max-height: 500px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            text-align: right;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+            animation: fadeInUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .status-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .detail-label {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .message-box {
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .message-box.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .message-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .message-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .message-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .redirect-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(16, 185, 129, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+
+        .redirect-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .redirect-content {
+            background: white;
+            border-radius: var(--radius);
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            transform: scale(0.9);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .redirect-overlay.show .redirect-content {
+            transform: scale(1);
+        }
+
+        .redirect-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--primary), #34d399);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 48px;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .redirect-content h3 {
+            font-size: 26px;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+        }
+
+        .countdown {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 20px 0;
+            font-family: 'Tajawal', monospace;
+        }
+
+        .days-left {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 15px 0;
+            font-family: 'Tajawal', monospace;
+        }
+
+        .footer {
+            margin-top: 30px;
+            color: var(--text-light);
+            font-size: 14px;
+            z-index: 2;
+            position: relative;
+            border-top: 1px solid #f3f4f6;
+            padding-top: 20px;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* حالات النتيجة */
+        .result-success .status-icon {
+            background: #d1fae5;
+            color: var(--success);
+        }
+
+        .result-error .status-icon {
+            background: #fee2e2;
+            color: var(--error);
+        }
+
+        .result-warning .status-icon {
+            background: #fef3c7;
+            color: var(--warning);
+        }
+
+        /* التجاوب */
+        @media (max-width: 576px) {
+            .card {
+                padding: 30px 25px;
+            }
+            
+            .logo h1 {
+                font-size: 24px;
+            }
+            
+            .logo-icon {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .logo-icon i {
+                font-size: 30px;
+            }
+            
+            input, .btn {
+                padding: 16px;
+            }
+            
+            .result-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-key"></i>
+                </div>
+                <h1>نظام التحقق الذكي</h1>
+                <p>أدخل كود الترخيص للتحقق من صلاحيته</p>
+            </div>
+            
+            <!-- قسم عرض الكود المحفوظ -->
+            <div class="saved-code-section" id="savedCodeSection" style="display: none;">
+                <div class="saved-code">
+                    <div class="saved-code-header">
+                        <i class="fas fa-history"></i>
+                        <span class="saved-code-text" id="savedCodeText"></span>
+                    </div>
+                    <span class="saved-code-status" id="savedCodeStatus"></span>
+                </div>
+                <button class="use-saved-btn" onclick="useSavedCode()" id="useSavedBtn">
+                    <i class="fas fa-redo"></i>
+                    <span>استخدام الكود المحفوظ</span>
+                </button>
+            </div>
+            
+            <div class="input-group">
+                <div class="input-icon">
+                    <i class="fas fa-barcode"></i>
+                </div>
+                <input type="text" id="license" placeholder="أدخل كود الترخيص" maxlength="200">
+            </div>
+            
+            <button class="btn" onclick="checkLicense()">
+                <span>فحص الكود</span>
+                <i class="fas fa-search"></i>
+            </button>
+            
+            <!-- رسائل خاصة بالحالات المختلفة -->
+            <div class="message-box" id="messageBox"></div>
+            
+            <div class="result-container" id="resultContainer">
+                <div class="result-card" id="resultCard">
+                    <!-- سيتم تعبئة النتيجة هنا -->
+                </div>
+            </div>
+            
+            <div class="footer">
+                <p>للدعم الفني: <a href="tel:+966500000000">+966 50 000 0000</a> | جميع الحقوق محفوظة © 2023</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نافذة التحويل -->
+    <div class="redirect-overlay" id="redirectOverlay">
+        <div class="redirect-content">
+            <div class="redirect-icon" id="redirectIcon">
+                <i class="fas fa-check"></i>
+            </div>
+            <h3 id="redirectTitle">تم التحقق بنجاح!</h3>
+            <p id="redirectMessage">جاري تحويلك إلى صفحة تسجيل الدخول...</p>
+            <div class="countdown" id="countdown">3</div>
+            <div id="daysInfo" style="display: none;">
+                <p style="font-size: 18px; color: var(--text);">الأيام المتبقية:</p>
+                <div class="days-left" id="daysLeft">0</div>
+            </div>
+            <p>إذا لم يتم التحويل تلقائياً، <a href="#" id="manualLink" style="font-weight: bold;">انقر هنا</a></p>
+        </div>
+    </div>
+
+    <script>
+        const apiURL = "https://script.google.com/macros/s/AKfycbyXyhZPA-xMWsal6fpi-8dXV7hHBfjm8XEwGnHAAxEwSJAK3Qlcjh0zy3EOXbe6yGNm/exec";
+        let savedLicenseData = null;
+
+        // عند تحميل الصفحة، تحقق من وجود كود محفوظ
+        document.addEventListener("DOMContentLoaded", function() {
+            checkSavedLicense();
+            animateCard();
+        });
+
+        async function checkSavedLicense() {
+            const savedCode = localStorage.getItem('licenseCode');
+            const savedData = localStorage.getItem('licenseData');
+            
+            if (savedCode && savedData) {
+                try {
+                    savedLicenseData = JSON.parse(savedData);
+                    document.getElementById('savedCodeText').textContent = savedCode;
+                    
+                    // تحديث حالة الكود المحفوظ
+                    updateSavedCodeDisplay(savedCode, savedLicenseData);
+                    
+                    document.getElementById('savedCodeSection').style.display = 'block';
+                    
+                } catch (e) {
+                    console.error("خطأ في قراءة البيانات المحفوظة:", e);
+                }
+            }
+        }
+
+        function updateSavedCodeDisplay(code, data) {
+            if (data.status === "Active" || data.status === "active") {
+                document.getElementById('savedCodeStatus').className = "saved-code-status status-active";
+                document.getElementById('savedCodeStatus').innerHTML = `<i class="fas fa-check-circle"></i> ${data.daysRemaining || 0} يوم`;
+            } else if (data.status === "Expired" || data.status === "expired") {
+                document.getElementById('savedCodeStatus').className = "saved-code-status status-expired";
+                document.getElementById('savedCodeStatus').innerHTML = '<i class="fas fa-exclamation-circle"></i> منتهي';
+            } else if (data.status === "Inactive" || data.status === "inactive") {
+                document.getElementById('savedCodeStatus').className = "saved-code-status status-expired";
+                document.getElementById('savedCodeStatus').innerHTML = '<i class="fas fa-pause-circle"></i> غير مفعل';
+            } else {
+                document.getElementById('savedCodeStatus').className = "saved-code-status status-expired";
+                document.getElementById('savedCodeStatus').innerHTML = '<i class="fas fa-times-circle"></i> غير صالح';
+            }
+        }
+
+        async function useSavedCode() {
+            const savedCode = localStorage.getItem('licenseCode');
+            if (!savedCode) {
+                showMessage("لا يوجد كود محفوظ!", "error");
+                return;
+            }
+            
+            // عرض حالة التحميل
+            const btn = document.getElementById('useSavedBtn');
+            const originalBtnText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>جاري المصادقة...</span>';
+            btn.disabled = true;
+            
+            try {
+                // جلب البيانات من Google Sheets
+                const response = await fetch(`${apiURL}?code=${encodeURIComponent(savedCode)}`);
+                const apiData = await response.json();
+                
+                // تحويل البيانات بناءً على هيكل الرد الجديد
+                const formattedData = formatLicenseData(apiData, savedCode);
+                
+                // تحديث التخزين المحلي
+                localStorage.setItem('licenseData', JSON.stringify(formattedData));
+                savedLicenseData = formattedData;
+                
+                // تحديث عرض الكود المحفوظ
+                updateSavedCodeDisplay(savedCode, formattedData);
+                
+                // عرض النتيجة
+                showResult(formattedData);
+                
+                // عرض رسالة بالمصادقة
+                if (formattedData.status === "Active" || formattedData.status === "active") {
+                    const days = formattedData.daysRemaining || 0;
+                    showMessage(`✅ تمت المصادقة بنجاح! الكود صالح. الأيام المتبقية: ${days} يوم`, "success");
+                    
+                    setTimeout(() => {
+                        startRedirect("active", formattedData);
+                    }, 1500);
+                } else {
+                    showMessage("❌ الكود منتهي الصلاحية أو غير مفعل", "error");
+                    
+                    setTimeout(() => {
+                        startRedirect("expired", formattedData);
+                    }, 1500);
+                }
+                
+            } catch (err) {
+                showMessage("❌ حدث خطأ في المصادقة. يرجى المحاولة مرة أخرى.", "error");
+                console.error(err);
+                
+                // استخدام بيانات محلية إذا فشل الاتصال
+                const savedData = localStorage.getItem('licenseData');
+                if (savedData) {
+                    const localData = JSON.parse(savedData);
+                    if (localData.status === "Active" || localData.status === "active") {
+                        showMessage(`⚠️ استخدام بيانات محلية. الكود صالح. الأيام المتبقية: ${localData.daysRemaining || 0} يوم`, "warning");
+                        setTimeout(() => {
+                            startRedirect("active", localData);
+                        }, 1500);
+                    } else {
+                        showMessage("⚠️ استخدام بيانات محلية. الكود منتهي.", "warning");
+                        setTimeout(() => {
+                            startRedirect("expired", localData);
+                        }, 1500);
+                    }
+                }
+            } finally {
+                // إعادة زر الاستخدام إلى حالته الأصلية
+                btn.innerHTML = originalBtnText;
+                btn.disabled = false;
+            }
+        }
+
+        async function checkLicense() {
+            const code = document.getElementById("license").value.trim();
+            if (!code) {
+                showMessage("الرجاء إدخال كود الترخيص!", "error");
+                return;
+            }
+
+            try {
+                // عرض حالة التحميل
+                const btn = document.querySelector('.btn');
+                const originalBtnText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>جاري الفحص...</span>';
+                btn.disabled = true;
+
+                // إخفاء أي رسائل سابقة
+                document.getElementById('messageBox').className = 'message-box';
+                document.getElementById('messageBox').style.display = 'none';
+
+                // جلب البيانات من Google Sheets باستخدام معلمة code
+                const response = await fetch(`${apiURL}?code=${encodeURIComponent(code)}`);
+                const apiData = await response.json();
+
+                // إعادة زر الفحص إلى حالته الأصلية
+                btn.innerHTML = originalBtnText;
+                btn.disabled = false;
+
+                // تحويل البيانات بناءً على هيكل الرد الجديد
+                const formattedData = formatLicenseData(apiData, code);
+                
+                // حفظ الكود في localStorage
+                saveLicenseToStorage(code, formattedData);
+                
+                // عرض النتيجة
+                showResult(formattedData);
+
+                // عرض رسالة خاصة بالحالة
+                if (formattedData.status === "not_found") {
+                    showMessage("❌ كود الترخيص غير موجود في النظام. يرجى التأكد من الكود.", "error");
+                } else if (formattedData.status === "Expired" || formattedData.status === "expired") {
+                    showMessage("⚠️ كود الترخيص منتهي الصلاحية. يرجى تجديد الترخيص.", "warning");
+                    setTimeout(() => {
+                        startRedirect("expired", formattedData);
+                    }, 1500);
+                } else if (formattedData.status === "Inactive" || formattedData.status === "inactive") {
+                    showMessage("⏸️ كود الترخيص غير مفعل بعد. يرجى التواصل مع الدعم.", "warning");
+                } else if (formattedData.status === "Active" || formattedData.status === "active") {
+                    const days = formattedData.daysRemaining || 0;
+                    showMessage(`✅ كود الترخيص صالح ومفعل. الأيام المتبقية: ${days} يوم. جاري التحويل...`, "success");
+                    setTimeout(() => {
+                        startRedirect("active", formattedData);
+                    }, 1500);
+                }
+
+            } catch (err) {
+                // عرض رسالة خطأ في حالة فشل الاتصال
+                showMessage("❌ حدث خطأ في الاتصال بالخادم. يرجى المحاولة مرة أخرى.", "error");
+                console.error(err);
+                
+                // استخدام بيانات تجريبية للاختبار إذا فشل الاتصال
+                useMockData(code);
+            }
+        }
+
+        function formatLicenseData(apiData, code) {
+            // تحويل البيانات من هيكل الرد الجديد
+            if (apiData.success && apiData.data) {
+                const data = apiData.data;
+                
+                // تحويل تاريخ البداية إلى صيغة مقروءة
+                let startDate = "غير محدد";
+                if (data["تاريخ البدايه"]) {
+                    const date = new Date(data["تاريخ البدايه"]);
+                    startDate = date.toLocaleDateString('ar-SA');
+                }
+                
+                // حساب تاريخ الانتهاء
+                let endDate = "غير محدد";
+                if (data["تاريخ البدايه"] && data["مده التفعيل "]) {
+                    const date = new Date(data["تاريخ البدايه"]);
+                    date.setDate(date.getDate() + parseInt(data["مده التفعيل "]));
+                    endDate = date.toLocaleDateString('ar-SA');
+                }
+                
+                // تحديد الحالة بناءً على الأيام المتبقية
+                let status = data["Status"] || "Inactive";
+                const daysRemaining = parseInt(data["عدد الايام اللي ناقصه"]) || 0;
+                
+                if (status === "Active" && daysRemaining <= 0) {
+                    status = "Expired";
+                }
+                
+                return {
+                    success: true,
+                    status: status,
+                    user: data["User"] || "غير محدد",
+                    licenseCode: data["الكود "] || code,
+                    daysRemaining: daysRemaining,
+                    duration: parseInt(data["مده التفعيل "]) || 0,
+                    startDate: startDate,
+                    endDate: endDate,
+                    subscriptionCode: data["الكود "] || code,
+                    rawData: data // حفظ البيانات الأصلية للإشارة إليها
+                };
+            } else {
+                // إذا لم يكن الكود موجوداً
+                return {
+                    success: false,
+                    status: "not_found",
+                    licenseCode: code,
+                    message: "الكود غير مسجل في النظام"
+                };
+            }
+        }
+
+        function useMockData(code) {
+            // بيانات تجريبية للاختبار بناءً على هيكل الرد الجديد
+            const daysRemaining = Math.floor(Math.random() * 30);
+            const duration = 200;
+            const startDate = new Date().toLocaleDateString('ar-SA');
+            const endDate = new Date();
+            endDate.setDate(endDate.getDate() + duration);
+            
+            const mockData = {
+                success: true,
+                status: daysRemaining > 0 ? "Active" : "Expired",
+                user: "Ahmed Minister",
+                licenseCode: code,
+                daysRemaining: daysRemaining,
+                duration: duration,
+                startDate: startDate,
+                endDate: endDate.toLocaleDateString('ar-SA'),
+                subscriptionCode: code,
+                rawData: {
+                    "الكود ": code,
+                    "تاريخ البدايه": new Date().toISOString(),
+                    "مده التفعيل ": duration,
+                    "عدد الايام اللي ناقصه": daysRemaining,
+                    "Status": daysRemaining > 0 ? "Active" : "Expired",
+                    "User": "Ahmed Minister"
+                }
+            };
+            
+            saveLicenseToStorage(code, mockData);
+            showResult(mockData);
+            
+            if (mockData.status === "Active") {
+                showMessage(`✅ كود الترخيص صالح ومفعل (وضع الاختبار). الأيام المتبقية: ${daysRemaining} يوم. جاري التحويل...`, "success");
+                setTimeout(() => {
+                    startRedirect("active", mockData);
+                }, 1500);
+            } else if (mockData.status === "Expired") {
+                showMessage("⚠️ كود الترخيص منتهي الصلاحية (وضع الاختبار)", "warning");
+                setTimeout(() => {
+                    startRedirect("expired", mockData);
+                }, 1500);
+            }
+        }
+
+        function saveLicenseToStorage(code, data) {
+            localStorage.setItem('licenseCode', code);
+            localStorage.setItem('licenseData', JSON.stringify(data));
+            
+            // تحديث عرض الكود المحفوظ
+            savedLicenseData = data;
+            checkSavedLicense();
+        }
+
+        function showResult(data) {
+            const resultContainer = document.getElementById("resultContainer");
+            const resultCard = document.getElementById("resultCard");
+            
+            let resultClass = "result-error";
+            let statusIcon = '<i class="fas fa-times-circle"></i>';
+            let statusText = "غير صالح";
+            let detailsHtml = '';
+
+            if (data.status === "Active" || data.status === "active") {
+                resultClass = "result-success";
+                statusIcon = '<i class="fas fa-check-circle"></i>';
+                statusText = "صالح ومفعل";
+                
+                detailsHtml = `
+                    <div class="detail-item">
+                        <div class="detail-label">اسم المستخدم</div>
+                        <div class="detail-value">${data.user || "غير محدد"}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">كود الاشتراك</div>
+                        <div class="detail-value">${data.subscriptionCode || data.licenseCode || "غير محدد"}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">الأيام المتبقية</div>
+                        <div class="detail-value" style="color: var(--success); font-size: 20px;">${data.daysRemaining || "0"} يوم</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">مدة الاشتراك</div>
+                        <div class="detail-value">${data.duration || "0"} يوم</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">تاريخ البداية</div>
+                        <div class="detail-value">${data.startDate || "غير محدد"}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">تاريخ الانتهاء</div>
+                        <div class="detail-value">${data.endDate || "غير محدد"}</div>
+                    </div>
+                `;
+            } else if (data.status === "Expired" || data.status === "expired") {
+                resultClass = "result-warning";
+                statusIcon = '<i class="fas fa-exclamation-triangle"></i>';
+                statusText = "منتهي الصلاحية";
+                detailsHtml = `
+                    <div class="detail-item">
+                        <div class="detail-label">اسم المستخدم</div>
+                        <div class="detail-value">${data.user || "غير محدد"}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">كود الاشتراك</div>
+                        <div class="detail-value">${data.subscriptionCode || data.licenseCode || "غير محدد"}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">الأيام المتبقية</div>
+                        <div class="detail-value" style="color: var(--error);">0 يوم</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">تاريخ البداية</div>
+                        <div class="detail-value">${data.startDate || "غير محدد"}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">تاريخ الانتهاء</div>
+                        <div class="detail-value">${data.endDate || "غير محدد"}</div>
+                    </div>
+                `;
+            } else if (data.status === "Inactive" || data.status === "inactive") {
+                resultClass = "result-warning";
+                statusIcon = '<i class="fas fa-pause-circle"></i>';
+                statusText = "غير مفعل";
+                detailsHtml = `
+                    <div class="detail-item" style="grid-column: span 2;">
+                        <div class="detail-label">اسم المستخدم</div>
+                        <div class="detail-value">${data.user || "غير محدد"}</div>
+                    </div>
+                    <div class="detail-item" style="grid-column: span 2;">
+                        <div class="detail-label">رسالة</div>
+                        <div class="detail-value">⏸️ كود الترخيص غير مفعل بعد</div>
+                    </div>
+                `;
+            } else if (data.status === "not_found") {
+                resultClass = "result-error";
+                statusIcon = '<i class="fas fa-question-circle"></i>';
+                statusText = "غير موجود";
+                detailsHtml = `
+                    <div class="detail-item" style="grid-column: span 2;">
+                        <div class="detail-label">كود الادخال</div>
+                        <div class="detail-value">${data.licenseCode || "غير محدد"}</div>
+                    </div>
+                    <div class="detail-item" style="grid-column: span 2;">
+                        <div class="detail-label">رسالة</div>
+                        <div class="detail-value">❌ كود الترخيص غير مسجل في النظام</div>
+                    </div>
+                `;
+            }
+
+            resultCard.className = `result-card ${resultClass}`;
+            resultCard.innerHTML = `
+                <div class="result-header">
+                    <div class="status">
+                        <div class="status-icon">${statusIcon}</div>
+                        <span>${statusText}</span>
+                    </div>
+                    <div style="color: var(--text-light); font-size: 14px;">${new Date().toLocaleDateString('ar-SA')}</div>
+                </div>
+                ${detailsHtml ? `<div class="result-details">${detailsHtml}</div>` : ''}
+            `;
+
+            resultContainer.classList.add("show");
+        }
+
+        function showMessage(message, type) {
+            const messageBox = document.getElementById('messageBox');
+            messageBox.textContent = message;
+            messageBox.className = `message-box message-${type} show`;
+            
+            // إخفاء الرسالة بعد 5 ثواني
+            setTimeout(() => {
+                messageBox.className = 'message-box';
+                messageBox.style.display = 'none';
+            }, 5000);
+        }
+
+        function startRedirect(status, data) {
+            const overlay = document.getElementById("redirectOverlay");
+            const countdownElement = document.getElementById("countdown");
+            const titleElement = document.getElementById("redirectTitle");
+            const messageElement = document.getElementById("redirectMessage");
+            const daysInfoElement = document.getElementById("daysInfo");
+            const daysLeftElement = document.getElementById("daysLeft");
+            const manualLinkElement = document.getElementById("manualLink");
+            const redirectIconElement = document.getElementById("redirectIcon");
+            
+            // تحديد الصفحة الهدف بناءً على الحالة
+            let targetPage, title, message, icon, showDaysInfo;
+            
+            if (status === "active") {
+                targetPage = "signin.html";
+                title = "✅ تمت المصادقة بنجاح!";
+                message = "جاري تحويلك إلى صفحة تسجيل الدخول...";
+                icon = '<i class="fas fa-check"></i>';
+                showDaysInfo = true;
+                manualLinkElement.href = targetPage;
+            } else {
+                targetPage = "pricing.html";
+                title = "⚠️ انتهت صلاحية الكود";
+                message = "جاري تحويلك إلى صفحة التجديد...";
+                icon = '<i class="fas fa-exclamation-triangle"></i>';
+                showDaysInfo = false;
+                manualLinkElement.href = targetPage;
+            }
+            
+            // تحديث المحتوى
+            titleElement.textContent = title;
+            messageElement.textContent = message;
+            redirectIconElement.innerHTML = icon;
+            
+            if (showDaysInfo && data && data.daysRemaining !== undefined) {
+                daysInfoElement.style.display = 'block';
+                daysLeftElement.textContent = data.daysRemaining;
+            } else {
+                daysInfoElement.style.display = 'none';
+            }
+            
+            // إظهار النافذة
+            overlay.classList.add("show");
+            
+            // بدء العد التنازلي
+            let count = 3;
+            countdownElement.textContent = count;
+            
+            const countdownInterval = setInterval(() => {
+                count--;
+                countdownElement.textContent = count;
+                
+                if (count <= 0) {
+                    clearInterval(countdownInterval);
+                    window.location.href = targetPage;
+                }
+            }, 1000);
+        }
+
+        function animateCard() {
+            document.querySelector('.card').style.opacity = "0";
+            document.querySelector('.card').style.transform = "translateY(30px)";
+            
+            setTimeout(() => {
+                document.querySelector('.card').style.transition = "opacity 0.8s, transform 0.8s";
+                document.querySelector('.card').style.opacity = "1";
+                document.querySelector('.card').style.transform = "translateY(0)";
+            }, 100);
+        }
+
+        // السماح بالضغط على Enter لإرسال النموذج
+        document.getElementById("license").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                checkLicense();
+            }
+        });
+    </script>
+</body>
+</html>

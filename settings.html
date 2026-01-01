@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإعدادات</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;800&family=Almarai:wght@300;400;700;800&family=El+Messiri:wght@400;500;600;700&family=Changa:wght@300;400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&family=Amiri:wght@400;700&family=Lemonada:wght@300;400;500;600;700&family=Scheherazade+New:wght@400;700&family=Markazi+Text:wght@400;500;600;700&family=Harmattan:wght@400;700&family=Rakkas&family=Jomhuria&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Header Styles (التعديل سيكون هنا) -->
+    <link rel="stylesheet" href="header-styles.css">
+    
+    <!-- ستايل داخلي للصفحة فقط (مبسط) -->
+    <style>
+        /* إعادة تعيين وتنسيق أساسي */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        /* تعريف متغيرات CSS للثيمين */
+        :root {
+            /* الثيم الفاتح (الافتراضي) */
+            --bg-primary-light: #f8f9fa;
+            --bg-secondary-light: #ffffff;
+            --bg-card-light: #ffffff;
+            --bg-hover-light: rgba(52, 152, 219, 0.1);
+            --bg-input-light: #ffffff;
+            --text-primary-light: #000000;
+            --text-heading-light: #212529;
+            --text-muted-light: #6c757d;
+            --text-light-light: #ffffff;
+            --text-input-light: #000000;
+            --primary-color-light: #3498db;
+            --primary-dark-light: #2980b9;
+            --border-light-light: 1px solid #e9ecef;
+            --border-input-light: 1px solid #dee2e6;
+            --shadow-sm-light: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md-light: 0 4px 12px rgba(0,0,0,0.08);
+            --border-radius-sm-light: 8px;
+            --border-radius-md-light: 10px;
+            --border-radius-lg-light: 12px;
+            
+            /* الثيم الداكن */
+            --bg-primary-dark: #121212;
+            --bg-secondary-dark: #1e1e1e;
+            --bg-card-dark: #1e1e1e;
+            --bg-hover-dark: rgba(77, 171, 247, 0.1);
+            --bg-input-dark: #252525;
+            --text-primary-dark: #ffffff;
+            --text-heading-dark: #ffffff;
+            --text-muted-dark: #a0a0a0;
+            --text-light-dark: #ffffff;
+            --text-input-dark: #ffffff;
+            --primary-color-dark: #4dabf7;
+            --primary-dark-dark: #1971c2;
+            --border-light-dark: 1px solid #333333;
+            --border-input-dark: 1px solid #444444;
+            --shadow-sm-dark: 0 2px 4px rgba(0,0,0,0.3);
+            --shadow-md-dark: 0 4px 12px rgba(0,0,0,0.25);
+            --border-radius-sm-dark: 8px;
+            --border-radius-md-dark: 10px;
+            --border-radius-lg-dark: 12px;
+            
+            /* القيم الافتراضية (تستخدم الثيم الفاتح) */
+            --bg-primary: var(--bg-primary-light);
+            --bg-secondary: var(--bg-secondary-light);
+            --bg-card: var(--bg-card-light);
+            --bg-hover: var(--bg-hover-light);
+            --bg-input: var(--bg-input-light);
+            --text-primary: var(--text-primary-light);
+            --text-heading: var(--text-heading-light);
+            --text-muted: var(--text-muted-light);
+            --text-light: var(--text-light-light);
+            --text-input: var(--text-input-light);
+            --primary-color: var(--primary-color-light);
+            --primary-dark: var(--primary-dark-light);
+            --border-light: var(--border-light-light);
+            --border-input: var(--border-input-light);
+            --shadow-sm: var(--shadow-sm-light);
+            --shadow-md: var(--shadow-md-light);
+            --border-radius-sm: var(--border-radius-sm-light);
+            --border-radius-md: var(--border-radius-md-light);
+            --border-radius-lg: var(--border-radius-lg-light);
+            --font-primary: 'Tajawal', sans-serif;
+            --font-heading: 'Cairo', sans-serif;
+            --header-height: 70px;
+            --header-height-mobile: 60px;
+            --transition-speed: 0.3s;
+        }
+        
+        /* عند تفعيل الثيم الداكن */
+        body.dark-theme {
+            --bg-primary: var(--bg-primary-dark);
+            --bg-secondary: var(--bg-secondary-dark);
+            --bg-card: var(--bg-card-dark);
+            --bg-hover: var(--bg-hover-dark);
+            --bg-input: var(--bg-input-dark);
+            --text-primary: var(--text-primary-dark);
+            --text-heading: var(--text-heading-dark);
+            --text-muted: var(--text-muted-dark);
+            --text-light: var(--text-light-dark);
+            --text-input: var(--text-input-dark);
+            --primary-color: var(--primary-color-dark);
+            --primary-dark: var(--primary-dark-dark);
+            --border-light: var(--border-light-dark);
+            --border-input: var(--border-input-dark);
+            --shadow-sm: var(--shadow-sm-dark);
+            --shadow-md: var(--shadow-md-dark);
+            --border-radius-sm: var(--border-radius-sm-dark);
+            --border-radius-md: var(--border-radius-md-dark);
+            --border-radius-lg: var(--border-radius-lg-dark);
+        }
+        
+        /* تأكد أن body يعكس الثيم */
+        body {
+            font-family: var(--font-primary, 'Tajawal'), sans-serif;
+            transition: background-color var(--transition-speed, 0.3s) ease, 
+                        color var(--transition-speed, 0.3s) ease;
+            background-color: var(--bg-primary) !important;
+            color: var(--text-primary) !important;
+            overflow-x: hidden;
+        }
+        
+        /* إزالة المسافة الفارغة تحت الهيدر */
+        body.has-header {
+            padding-top: 0 !important;
+            margin-top: 0 !important;
+        }
+        
+        /* الهيدر سيكون دائمًا ثابتًا في الأعلى */
+        .live-header {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            z-index: 1000 !important;
+            width: 100% !important;
+        }
+        
+        /* هيكل صفحة الإعدادات */
+        .settings-layout {
+            display: flex;
+            min-height: calc(100vh - var(--header-height, 70px));
+            margin-top: var(--header-height, 70px);
+            gap: 20px;
+            padding: 20px;
+            box-sizing: border-box;
+            background-color: var(--bg-primary) !important;
+            transition: all var(--transition-speed, 0.3s) ease;
+        }
+        
+        /* القائمة الجانبية */
+        .settings-sidebar {
+            width: 280px;
+            background: var(--bg-card) !important;
+            border-radius: var(--border-radius-lg, 12px);
+            box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.08));
+            padding: 20px;
+            overflow-y: auto;
+            flex-shrink: 0;
+            border: var(--border-light, 1px solid #e9ecef);
+            transition: all var(--transition-speed, 0.3s) ease;
+            height: fit-content;
+            max-height: calc(100vh - var(--header-height, 70px) - 40px);
+            position: sticky;
+            top: calc(var(--header-height, 70px) + 20px);
+        }
+        
+        /* تنسيق القائمة الجانبية */
+        .settings-sidebar h3 {
+            color: var(--text-heading) !important;
+            font-family: var(--font-heading, 'Cairo'), sans-serif;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--primary-color) !important;
+        }
+        
+        .settings-menu {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .settings-item {
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border-radius: var(--border-radius-sm, 8px);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            border: 1px solid transparent;
+        }
+        
+        .settings-item:hover {
+            background-color: var(--bg-hover) !important;
+            transform: translateX(-4px);
+            border-color: var(--primary-color) !important;
+        }
+        
+        .settings-item.active {
+            background-color: var(--primary-color) !important;
+            color: var(--text-light) !important;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .settings-item span {
+            margin-left: 12px;
+            font-size: 1.2em;
+        }
+        
+        .settings-item div {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        /* المحتوى الرئيسي */
+        .settings-content {
+            flex: 1;
+            background: var(--bg-card) !important;
+            border-radius: var(--border-radius-lg, 12px);
+            box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.08));
+            overflow: hidden;
+            min-width: 0;
+            border: var(--border-light, 1px solid #e9ecef);
+            transition: all var(--transition-speed, 0.3s) ease;
+            height: calc(100vh - var(--header-height, 70px) - 40px);
+            position: relative;
+        }
+        
+        /* الـ iframe داخل المحتوى */
+        #settings-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: var(--border-radius-lg, 12px);
+            background-color: var(--bg-card) !important;
+            transition: opacity 0.3s ease;
+            display: block;
+        }
+        
+        /* رسالة التحميل */
+        .frame-loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-card) !important;
+            color: var(--text-muted) !important;
+            border-radius: var(--border-radius-lg, 12px);
+            z-index: 10;
+        }
+        
+        .frame-loading i {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: var(--primary-color) !important;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* تحسينات للريسبونسف */
+        @media (max-width: 1200px) {
+            .settings-layout {
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            .settings-sidebar {
+                width: 240px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .settings-layout {
+                flex-direction: column;
+                min-height: auto;
+            }
+            
+            .settings-sidebar {
+                width: 100%;
+                height: auto;
+                margin-bottom: 0;
+                position: static;
+                max-height: none;
+            }
+            
+            .settings-content {
+                min-height: 500px;
+                max-height: none;
+                height: 600px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .settings-layout {
+                padding: 12px;
+                margin-top: var(--header-height-mobile, 60px);
+            }
+            
+            .settings-sidebar {
+                padding: 20px;
+                border-radius: var(--border-radius-md, 10px);
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .settings-layout {
+                padding: 10px;
+                gap: 12px;
+            }
+            
+            .settings-sidebar {
+                padding: 16px;
+            }
+        }
+        
+        /* تحسينات للعرض على الشاشات الكبيرة */
+        @media (min-width: 1400px) {
+            .settings-layout {
+                max-width: 1400px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+        
+        /* أنيميشن */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn var(--transition-speed, 0.3s) ease forwards;
+        }
+        
+        /* إضافة تعديلات جزئية للاشتراك لضمان التكامل */
+        .subscription-btn {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+        }
+        
+        .subscription-btn i {
+            font-size: 1.1em !important;
+        }
+    </style>
+</head>
+<body class="light-theme has-header">
+    <!-- الهيدر الرئيسي (مع إضافة جزء الاشتراك) -->
+    <header class="live-header top-header" id="liveHeader">
+        <div class="header-content">
+            <!-- Logo -->
+            <div class="header-logo" id="headerLogoContainer">
+                <img src="" alt="Logo" id="headerLogoImage" class="hidden">
+                <span id="headerLogoText" class="logo-text">الإعدادات</span>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="header-nav" id="headerNavigation">
+                <a href="updates.html" class="nav-item" target="_blank">
+                    <i class="fas fa-external-link-alt"></i>
+                    صفحة التحديثات المنفصلة
+                </a>
+                <a href="index.html" class="nav-item">
+                    <i class="fas fa-home"></i>
+                    الرئيسية
+                </a>
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    لوحة التحكم
+                </a>
+            </nav>
+
+            <!-- Right Section -->
+            <div class="flex gap-3 flex-center">
+                <!-- Theme Switch -->
+                <div class="theme-switch-container" id="themeSwitchContainer">
+                    <label class="theme-switch">
+                        <input type="checkbox" id="themeSwitch" class="theme-switch__checkbox">
+                        <div class="theme-switch__container">
+                            <div class="theme-switch__circle-container">
+                                <div class="theme-switch__sun-moon-container">
+                                    <div class="theme-switch__moon">
+                                        <div class="theme-switch__spot"></div>
+                                        <div class="theme-switch__spot"></div>
+                                        <div class="theme-switch__spot"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="theme-switch__clouds"></div>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Notifications Module -->
+                <div class="notifications-module">
+                    <button class="notifications-btn" id="notificationsBtn">
+                        <i class="fas fa-bell"></i>
+                        <div class="notifications-badge" id="notificationsBadge">0</div>
+                    </button>
+                    
+                    <div class="notifications-panel" id="notificationsPanel">
+                        <div class="notifications-header">
+                            <div class="notifications-title">الإشعارات</div>
+                            <button class="mark-all-read">
+                                <i class="fas fa-check-double"></i>
+                                تعيين الكل كمقروء
+                            </button>
+                        </div>
+                        <div class="notifications-list" id="notificationsList">
+                            <!-- Notifications loaded dynamically -->
+                            <div class="notification-item">
+                                <div class="notification-icon">
+                                    <i class="fas fa-info-circle"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <div class="notification-title">مرحباً بك</div>
+                                    <div class="notification-message">أهلاً بك في صفحة الإعدادات</div>
+                                    <div class="notification-time">الآن</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subscription Module (تمت الإضافة هنا) -->
+                <div class="subscription-module" id="subscriptionModule">
+                    <button class="subscription-btn" id="subscriptionBtn">
+                        <i class="fas fa-crown"></i>
+                        <span>الاشتراك</span>
+                    </button>
+                    
+                    <div class="subscription-panel" id="subscriptionPanel">
+                        <div class="mb-4">
+                            <h4 class="mb-3"><i class="fas fa-crown"></i> حالة الاشتراك</h4>
+                            <div id="subscriptionDetails">
+                                <!-- Subscription details loaded dynamically -->
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-2">
+                            <button class="btn btn-primary flex-1" onclick="upgradeSubscription()">
+                                <i class="fas fa-arrow-up"></i>
+                                ترقية
+                            </button>
+                            <button class="btn btn-outline flex-1" onclick="contactSupport()">
+                                <i class="fas fa-headset"></i>
+                                دعم
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Menu -->
+                <div class="user-menu-module">
+                    <div class="user-btn" id="userBtn">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    
+                    <div class="user-dropdown" id="userDropdown">
+                        <a href="profile.html" class="user-dropdown-item">
+                            <i class="fas fa-user"></i>
+                            الملف الشخصي
+                        </a>
+                        <a href="settings.html" class="user-dropdown-item active">
+                            <i class="fas fa-cog"></i>
+                            الإعدادات
+                        </a>
+                        <div class="user-dropdown-divider"></div>
+                        <button class="user-dropdown-item" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                            تسجيل الخروج
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- جسم صفحة الإعدادات -->
+    <div class="settings-layout">
+        <!-- يمين: قائمة الإعدادات -->
+        <div class="settings-sidebar" id="settings-sidebar">
+            <!-- سيتم تحميل pagesofsettings.html هنا -->
+            <div class="frame-loading" id="sidebar-loading">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>جاري تحميل القائمة...</p>
+            </div>
+        </div>
+
+        <!-- شمال: مكان عرض الصفحة -->
+        <div class="settings-content" id="settings-content">
+            <div class="frame-loading" id="frame-loading">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>جاري تحميل الإعدادات...</p>
+            </div>
+            <!-- iframe لعرض الصفحات -->
+            <iframe 
+                id="settings-frame"
+                src="updates.html"
+                frameborder="0"
+                style="display: none;"
+            ></iframe>
+        </div>
+    </div>
+
+    <!-- Header Scripts -->
+    <script src="header-script.js"></script>
+    
+    <!-- إضافة script للاشتراك -->
+    <script>
+        // تحميل وظائف الاشتراك من ملف خارجي إذا كان موجوداً
+        function loadSubscriptionScript() {
+            // محاولة تنفيذ ملف script الاشتراك إذا كان موجوداً
+            const subscriptionScript = document.createElement('script');
+            subscriptionScript.src = 'subscription-script.js';
+            subscriptionScript.onload = function() {
+                console.log('تم تحميل script الاشتراك بنجاح');
+            };
+            subscriptionScript.onerror = function() {
+                console.log('لم يتم العثور على subscription-script.js، سيتم استخدام الوظائف المحلية');
+                // إذا فشل تحميل الملف الخارجي، استخدم الوظائف المحلية
+                initializeLocalSubscriptionFunctions();
+            };
+            document.head.appendChild(subscriptionScript);
+        }
+        
+        // وظائف محلية للاشتراك في حالة عدم وجود ملف خارجي
+        function initializeLocalSubscriptionFunctions() {
+            window.upgradeSubscription = function() {
+                alert('الترقية غير متاحة حالياً. يرجى التواصل مع الدعم.');
+                // هنا يمكن إضافة منطق الترقية
+            };
+            
+            window.contactSupport = function() {
+                window.open('mailto:support@example.com?subject=طلب دعم تقني', '_blank');
+                // أو فتح نموذج الاتصال
+            };
+            
+            window.updateSubscriptionDetails = function() {
+                const subscriptionDetails = document.getElementById('subscriptionDetails');
+                if (subscriptionDetails) {
+                    // بيانات افتراضية يمكن استبدالها ببيانات حقيقية
+                    const details = `
+                        <div class="subscription-status">
+                            <div class="status-label">الحالة:</div>
+                            <div class="status-value status-active">نشط</div>
+                        </div>
+                        <div class="subscription-type">
+                            <div class="type-label">النوع:</div>
+                            <div class="type-value">اشتراك أساسي</div>
+                        </div>
+                        <div class="subscription-expiry">
+                            <div class="expiry-label">تاريخ الانتهاء:</div>
+                            <div class="expiry-value">31 ديسمبر 2024</div>
+                        </div>
+                    `;
+                    subscriptionDetails.innerHTML = details;
+                }
+            };
+        }
+        
+        // تهيئة الصفحة عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            // تعيين الوضع الافتراضي
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const isDarkMode = savedTheme === 'dark' || (!savedTheme && prefersDark);
+            
+            if (isDarkMode) {
+                document.body.classList.add('dark-theme');
+                document.body.classList.remove('light-theme');
+            } else {
+                document.body.classList.add('light-theme');
+                document.body.classList.remove('dark-theme');
+            }
+            
+            // تحميل القائمة الجانبية
+            loadSettingsMenu();
+            
+            // تحميل أول صفحة في الـ iframe
+            setTimeout(activateSettingsMenu, 500);
+            
+            // ضبط هيدر الصفحة
+            setupHeader();
+            
+            // تحميل وظائف الاشتراك
+            loadSubscriptionScript();
+            
+            // تهيئة تفاصيل الاشتراك
+            setTimeout(updateSubscriptionDetails, 1000);
+        });
+
+        // إعداد الهيدر ليتناسب مع هذه الصفحة
+        function setupHeader() {
+            // التأكد من أن الهيدر مثبت بشكل صحيح
+            const header = document.getElementById('liveHeader');
+            if (header) {
+                // إضافة كلاس للهيدر في هذه الصفحة
+                header.classList.add('settings-page-header');
+                
+                // تحديث النص في الهيدر
+                const logoText = document.getElementById('headerLogoText');
+                if (logoText) {
+                    logoText.textContent = 'الإعدادات';
+                }
+                
+                // تحديث الروابط النشطة
+                const navLinks = document.querySelectorAll('.nav-item');
+                navLinks.forEach(link => {
+                    if (link.getAttribute('href') === 'settings.html') {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+                
+                // ربط ملفات الهيدر بشكل كامل
+                ensureHeaderFunctions();
+            }
+        }
+
+        // التأكد من تفعيل وظائف الهيدر
+        function ensureHeaderFunctions() {
+            // ننتظر قليلاً لتفعيل وظائف الهيدر من header-script.js
+            setTimeout(() => {
+                // تفعيل الثيم سويتش يدوياً إذا لم يتم تفعيله
+                const themeSwitch = document.getElementById('themeSwitch');
+                if (themeSwitch) {
+                    const isDark = document.body.classList.contains('dark-theme');
+                    themeSwitch.checked = isDark;
+                    
+                    // إضافة حدث التغيير إذا لم يكن موجوداً
+                    if (!themeSwitch.hasAttribute('data-event-added')) {
+                        themeSwitch.addEventListener('change', function() {
+                            const isDarkMode = this.checked;
+                            
+                            if (isDarkMode) {
+                                document.body.classList.add('dark-theme');
+                                document.body.classList.remove('light-theme');
+                            } else {
+                                document.body.classList.add('light-theme');
+                                document.body.classList.remove('dark-theme');
+                            }
+                            
+                            // حفظ التفضيل
+                            localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+                            
+                            // تحديث الـ iframe
+                            updateIframeTheme(isDarkMode);
+                        });
+                        
+                        themeSwitch.setAttribute('data-event-added', 'true');
+                    }
+                }
+                
+                // تحديث الإشعارات
+                updateNotifications();
+                
+                // إضافة event listener لزر الاشتراك
+                const subscriptionBtn = document.getElementById('subscriptionBtn');
+                const subscriptionPanel = document.getElementById('subscriptionPanel');
+                
+                if (subscriptionBtn && subscriptionPanel) {
+                    subscriptionBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        subscriptionPanel.classList.toggle('show');
+                        
+                        // إغلاق الألواح الأخرى
+                        document.querySelectorAll('.notifications-panel.show, .user-dropdown.show').forEach(panel => {
+                            if (panel !== subscriptionPanel) {
+                                panel.classList.remove('show');
+                            }
+                        });
+                    });
+                    
+                    // إغلاق لوحة الاشتراك عند النقر خارجها
+                    document.addEventListener('click', function(e) {
+                        if (!e.target.closest('.subscription-module') && subscriptionPanel.classList.contains('show')) {
+                            subscriptionPanel.classList.remove('show');
+                        }
+                    });
+                }
+            }, 300);
+        }
+
+        // تحديث الإشعارات
+        function updateNotifications() {
+            // يمكن جلب الإشعارات من API هنا
+            const badge = document.getElementById('notificationsBadge');
+            if (badge) {
+                // مثال: تعيين عدد الإشعارات إلى 2
+                badge.textContent = '2';
+                badge.style.display = 'flex';
+            }
+        }
+
+        // وظيفة تسجيل الخروج
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                alert('جاري تسجيل الخروج...');
+                // في التطبيق الفعلي: window.location.href = 'logout.php';
+            }
+        }
+
+        // تحديث الثيم داخل الـ iframe
+        function updateIframeTheme(isDark) {
+            const iframe = document.getElementById('settings-frame');
+            if (iframe && iframe.contentWindow) {
+                try {
+                    const message = {
+                        type: 'THEME_CHANGE',
+                        isDark: isDark
+                    };
+                    iframe.contentWindow.postMessage(message, '*');
+                } catch (e) {
+                    console.log('Could not update iframe theme:', e);
+                }
+            }
+        }
+
+        // تحميل القائمة الجانبية للإعدادات
+        function loadSettingsMenu() {
+            const sidebar = document.getElementById('settings-sidebar');
+            
+            // محاولة تحميل القائمة من ملف خارجي
+            fetch('pagesofsettings.html')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('لم يتم العثور على ملف القائمة');
+                    }
+                    return response.text();
+                })
+                .then(html => {
+                    sidebar.innerHTML = html;
+                    // تفعيل النقر على العناصر بعد التحميل
+                    activateSettingsMenu();
+                })
+                .catch(error => {
+                    // إذا فشل التحميل، إنشاء قائمة افتراضية
+                    console.warn('تم تحميل قائمة افتراضية:', error.message);
+                    createDefaultSettingsMenu();
+                });
+        }
+
+        // إنشاء قائمة إعدادات افتراضية
+        function createDefaultSettingsMenu() {
+            const defaultMenu = `
+                <h3>⚙️ إعدادات النظام</h3>
+                <ul class="settings-menu">
+                    <li data-page="users.html" class="settings-item">
+                        <div><span>👥</span><span>إدارة المستخدمين</span></div>
+                    </li>
+                    <li data-page="updates.html" class="settings-item active">
+                        <div><span>🫣</span><span>حالات التحديثات</span></div>
+                    </li>
+                    <li data-page="persons.html" class="settings-item">
+                        <div><span>👤</span><span>إدارة الأشخاص</span></div>
+                    </li>
+                    <li data-page="shipping.html" class="settings-item">
+                        <div><span>🚚</span><span>شركات الشحن</span></div>
+                    </li>
+                    <li data-page="tax.html" class="settings-item">
+                        <div><span>💰</span><span>الضرائب والرسوم</span></div>
+                    </li>
+                    <li data-page="products.html" class="settings-item">
+                        <div><span>📦</span><span>إدارة المنتجات</span></div>
+                    </li>
+                </ul>
+            `;
+            
+            document.getElementById('settings-sidebar').innerHTML = defaultMenu;
+            activateSettingsMenu();
+        }
+
+        // تفعيل القائمة الجانبية
+        function activateSettingsMenu() {
+            const menuItems = document.querySelectorAll('.settings-menu li');
+            const iframe = document.getElementById('settings-frame');
+            const loadingMsg = document.getElementById('frame-loading');
+            
+            menuItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // إزالة النشط من الكل
+                    menuItems.forEach(i => i.classList.remove('active'));
+                    
+                    // تفعيل العنصر الحالي
+                    this.classList.add('active');
+                    
+                    // جلب اسم الصفحة
+                    const pageName = this.getAttribute('data-page');
+                    
+                    // تحميل المحتوى في الـ iframe
+                    loadPageInIframe(pageName);
+                });
+            });
+            
+            // تفعيل أول عنصر افتراضيًا
+            if (menuItems.length > 0 && !document.querySelector('.settings-menu li.active')) {
+                menuItems[0].classList.add('active');
+                const firstPage = menuItems[0].getAttribute('data-page');
+                loadPageInIframe(firstPage);
+            }
+        }
+
+        // تحميل الصفحة في الـ iframe
+        function loadPageInIframe(pageName) {
+            const iframe = document.getElementById('settings-frame');
+            const loadingMsg = document.getElementById('frame-loading');
+            
+            if (!iframe) return;
+            
+            // إظهار رسالة التحميل
+            loadingMsg.style.display = 'flex';
+            iframe.style.display = 'none';
+            
+            // تغيير مصدر الـ iframe
+            iframe.src = pageName;
+            
+            // إعداد حدث لمعرفة متى يتم تحميل الـ iframe
+            iframe.onload = function() {
+                // إخفاء رسالة التحميل
+                setTimeout(() => {
+                    loadingMsg.style.display = 'none';
+                    iframe.style.display = 'block';
+                    
+                    // إرسال الثيم الحالي للصفحة المحملة
+                    const isDark = document.body.classList.contains('dark-theme');
+                    updateIframeTheme(isDark);
+                }, 300);
+            };
+            
+            // في حالة خطأ
+            iframe.onerror = function() {
+                setTimeout(() => {
+                    loadingMsg.innerHTML = `
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>حدث خطأ في تحميل الصفحة</p>
+                        <small>${pageName}</small>
+                    `;
+                }, 500);
+            };
+        }
+
+        // استماع لتغييرات الوسائط (النظام)
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+            const themeSwitch = document.getElementById('themeSwitch');
+            if (themeSwitch && !localStorage.getItem('theme')) {
+                themeSwitch.checked = e.matches;
+                const changeEvent = new Event('change');
+                themeSwitch.dispatchEvent(changeEvent);
+            }
+        });
+
+        // استماع للرسائل من الـ iframe
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'PAGE_LOADED') {
+                // تحديث الثيم في الصفحة المحملة
+                const isDark = document.body.classList.contains('dark-theme');
+                updateIframeTheme(isDark);
+            }
+            
+            // دعم للرسائل من header-script.js
+            if (event.data && event.data.type === 'HEADER_ACTION') {
+                handleHeaderAction(event.data.action);
+            }
+            
+            // دعم لرسائل الاشتراك
+            if (event.data && event.data.type === 'SUBSCRIPTION_UPDATE') {
+                if (window.handleSubscriptionUpdate) {
+                    window.handleSubscriptionUpdate(event.data.data);
+                }
+            }
+        });
+
+        // معالجة إجراءات الهيدر
+        function handleHeaderAction(action) {
+            switch(action) {
+                case 'theme_changed':
+                    const isDark = document.body.classList.contains('dark-theme');
+                    updateIframeTheme(isDark);
+                    break;
+                case 'notifications_updated':
+                    updateNotifications();
+                    break;
+                case 'subscription_updated':
+                    if (window.updateSubscriptionDetails) {
+                        window.updateSubscriptionDetails();
+                    }
+                    break;
+            }
+        }
+        
+        // تهيئة تفاصيل الاشتراك إذا كانت الوظيفة موجودة
+        setTimeout(() => {
+            if (window.updateSubscriptionDetails) {
+                window.updateSubscriptionDetails();
+            } else {
+                // تعريف الوظيفة محلياً إذا لم تكن موجودة
+                window.updateSubscriptionDetails = function() {
+                    const subscriptionDetails = document.getElementById('subscriptionDetails');
+                    if (subscriptionDetails) {
+                        const details = `
+                            <div class="subscription-status">
+                                <div class="status-label">الحالة:</div>
+                                <div class="status-value status-active">نشط</div>
+                            </div>
+                            <div class="subscription-type">
+                                <div class="type-label">النوع:</div>
+                                <div class="type-value">اشتراك أساسي</div>
+                            </div>
+                            <div class="subscription-expiry">
+                                <div class="expiry-label">تاريخ الانتهاء:</div>
+                                <div class="expiry-value">31 ديسمبر 2024</div>
+                            </div>
+                        `;
+                        subscriptionDetails.innerHTML = details;
+                    }
+                };
+                window.updateSubscriptionDetails();
+            }
+        }, 1500);
+    </script>
+</body>
+</html>

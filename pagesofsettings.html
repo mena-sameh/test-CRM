@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قائمة الإعدادات</title>
+    <style>
+        :root {
+            --text-primary: #000000;
+            --text-secondary: #666666;
+            --text-hover: #3498db;
+            --text-title: #212529;
+            --border-active: #3498db;
+            --bg-active: #3498db;
+            --bg-hover-light: rgba(52, 152, 219, 0.1);
+            --bg-gradient-start: #3498db;
+            --bg-gradient-end: #2ecc71;
+        }
+        
+        body.dark-theme {
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-hover: #4dabf7;
+            --text-title: #ffffff;
+            --border-active: #4dabf7;
+            --bg-active: #4dabf7;
+            --bg-hover-light: rgba(77, 171, 247, 0.1);
+            --bg-gradient-start: #4dabf7;
+            --bg-gradient-end: #2ea043;
+        }
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: transparent;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .settings-title {
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-active);
+            padding-bottom: 10px;
+            color: var(--text-title);
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .settings-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .settings-item {
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            color: var(--text-secondary);
+            font-family: 'Tajawal', sans-serif;
+        }
+        
+        .settings-item div {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .settings-item span:first-child {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+        
+        .settings-item span:last-child {
+            font-weight: 500;
+            font-size: 1rem;
+        }
+        
+        /* النص العادي */
+        .settings-item:not(.active) {
+            color: var(--text-secondary) !important;
+        }
+        
+        /* تأثير الـ Hover */
+        .settings-item:not(.active):hover {
+            color: var(--text-hover) !important;
+        }
+        
+        .settings-item:not(.active):hover::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            animation: draw-line 0.5s ease forwards;
+        }
+        
+        @keyframes draw-line {
+            0% { width: 0; left: 0; }
+            100% { width: 100%; }
+        }
+        
+        /* تأثير الـ Hover للأيقونة */
+        .settings-item:not(.active):hover span:first-child {
+            animation: icon-bounce 0.5s ease;
+        }
+        
+        @keyframes icon-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        /* تصميم خاص للزر النشط */
+        .settings-item.active {
+            position: relative !important;
+            color: var(--text-primary) !important;
+        }
+        
+        /* شريط ملون يمتد بطول الزر */
+        .settings-item.active::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background: linear-gradient(to bottom, var(--bg-gradient-start), var(--bg-gradient-end));
+            border-radius: 0 3px 3px 0;
+            animation: color-pulse 3s infinite alternate;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+        }
+        
+        @keyframes color-pulse {
+            0% {
+                opacity: 0.9;
+                box-shadow: 0 0 10px rgba(var(--bg-gradient-start), 0.3);
+            }
+            100% {
+                opacity: 1;
+                box-shadow: 0 0 15px rgba(var(--bg-gradient-start), 0.5);
+            }
+        }
+        
+        /* خلفية خفيفة للزر النشط */
+        .settings-item.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                rgba(var(--bg-gradient-start), 0.1), 
+                rgba(var(--bg-gradient-end), 0.1));
+            border-radius: 0;
+            z-index: 1;
+            animation: background-glow 4s infinite alternate;
+        }
+        
+        @keyframes background-glow {
+            0% {
+                background: linear-gradient(90deg, 
+                    rgba(var(--bg-gradient-start), 0.08), 
+                    rgba(var(--bg-gradient-end), 0.08));
+            }
+            100% {
+                background: linear-gradient(90deg, 
+                    rgba(var(--bg-gradient-start), 0.12), 
+                    rgba(var(--bg-gradient-end), 0.12));
+            }
+        }
+        
+        /* تنسيق النص في الزر النشط */
+        .settings-item.active div {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .settings-item.active span:last-child {
+            font-weight: 600 !important;
+            position: relative;
+            padding-left: 8px;
+        }
+        
+        /* تأثير للأيقونة في الزر النشط */
+        .settings-item.active span:first-child {
+            animation: active-icon-float 3s infinite ease-in-out;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+        
+        @keyframes active-icon-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        
+        @media (max-width: 768px) {
+            .settings-item {
+                padding: 14px 16px;
+            }
+            
+            .settings-title {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- قائمة الإعدادات -->
+    <h3 class="settings-title">
+        <span>⚙️</span> إعدادات النظام
+    </h3>
+
+    <ul class="settings-menu">
+        <li data-page="Permission.html" class="settings-item">
+            <div>
+                <span>👥</span>
+                <span>إدارة الصلاحيات</span>
+            </div>
+        </li>
+        
+        <li data-page="updates.html" class="settings-item active">
+            <div>
+                <span>🫣</span>
+                <span>حالات الـUpdats</span>
+            </div>
+        </li>
+        
+        <li data-page="users.html" class="settings-item">
+            <div>
+                <span>👤</span>
+                <span>إدارة الموظفين</span>
+            </div>
+        </li>
+
+        <li data-page="shipping.html" class="settings-item">
+            <div>
+                <span>🚚</span>
+                <span>شركات الشحن</span>
+            </div>
+        </li>
+                
+        <li data-page="tax.html" class="settings-item">
+            <div>
+                <span>💰</span>
+                <span>الضرائب والرسوم</span>
+            </div>
+        </li>
+
+        <li data-page="store.html" class="settings-item">
+            <div>
+                <span>📦</span>
+                <span>إدارة المنتجات</span>
+            </div>
+        </li>
+    </ul>  
+          
+        <li data-page="products.html" class="settings-item">
+            <div>
+                <span>📦</span>
+                <span>إدارة المنتجات</span>
+            </div>
+        </li>
+    </ul>
+
+
+
+    <script>
+        // دالة لتعيين العنصر النشط
+        function setActiveSetting(page) {
+            document.querySelectorAll('.settings-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            const activeItem = document.querySelector(`[data-page="${page}"]`);
+            if (activeItem) {
+                activeItem.classList.add('active');
+            }
+        }
+        
+        // دالة لتحديث الألوان بناءً على الثيم الحالي
+        function updateThemeColors() {
+            const isDarkTheme = document.body.classList.contains('dark-theme') || 
+                               localStorage.getItem('theme') === 'dark';
+            
+            const root = document.documentElement;
+            
+            if (isDarkTheme) {
+                document.body.classList.add('dark-theme');
+                root.style.setProperty('--text-primary', '#ffffff');
+                root.style.setProperty('--text-secondary', '#a0a0a0');
+                root.style.setProperty('--text-hover', '#4dabf7');
+                root.style.setProperty('--text-title', '#ffffff');
+                root.style.setProperty('--border-active', '#4dabf7');
+                root.style.setProperty('--bg-active', '#4dabf7');
+                root.style.setProperty('--bg-hover-light', 'rgba(77, 171, 247, 0.1)');
+                root.style.setProperty('--bg-gradient-start', '#4dabf7');
+                root.style.setProperty('--bg-gradient-end', '#2ea043');
+            } else {
+                document.body.classList.remove('dark-theme');
+                root.style.setProperty('--text-primary', '#000000');
+                root.style.setProperty('--text-secondary', '#666666');
+                root.style.setProperty('--text-hover', '#3498db');
+                root.style.setProperty('--text-title', '#212529');
+                root.style.setProperty('--border-active', '#3498db');
+                root.style.setProperty('--bg-active', '#3498db');
+                root.style.setProperty('--bg-hover-light', 'rgba(52, 152, 219, 0.1)');
+                root.style.setProperty('--bg-gradient-start', '#3498db');
+                root.style.setProperty('--bg-gradient-end', '#2ecc71');
+            }
+        }
+        
+        // إضافة event listeners للعناصر
+        document.addEventListener('DOMContentLoaded', function() {
+            // تحديث الألوان عند التحميل
+            updateThemeColors();
+            
+            const settingsItems = document.querySelectorAll('.settings-item');
+            
+            settingsItems.forEach(item => {
+                // عند النقر على العنصر
+                item.addEventListener('click', function() {
+                    const page = this.getAttribute('data-page');
+                    setActiveSetting(page);
+                    
+                    // إرسال حدث لتغيير المحتوى للصفحة الرئيسية
+                    window.parent.postMessage({
+                        type: 'SETTINGS_PAGE_CHANGE',
+                        page: page
+                    }, '*');
+                });
+            });
+            
+            // محاولة الحصول على الصفحة النشطة من الـ URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const activePage = urlParams.get('page');
+            
+            if (activePage) {
+                setActiveSetting(activePage);
+            }
+        });
+        
+        // الاستماع لتغييرات الثيم من الصفحة الرئيسية
+        window.addEventListener('message', function(event) {
+            if (event.data.type === 'THEME_CHANGE') {
+                const isDark = event.data.isDark;
+                
+                if (isDark) {
+                    document.body.classList.add('dark-theme');
+                } else {
+                    document.body.classList.remove('dark-theme');
+                }
+                
+                updateThemeColors();
+            }
+        });
+    </script>
+</body>
+</html>

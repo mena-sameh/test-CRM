@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام المصادقة - حفظ كود الاشتراك</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .auth-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .logo p {
+            opacity: 0.8;
+        }
+        
+        .code-input-section {
+            margin-bottom: 30px;
+        }
+        
+        .code-input-section h2 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-family: inherit;
+            transition: border 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: white;
+            color: #4361ee;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .status-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .status-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        
+        .status-message {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        
+        .subscription-details {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            display: none;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+        }
+        
+        .detail-value {
+            text-align: left;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            display: none;
+            z-index: 1000;
+            max-width: 400px;
+        }
+        
+        .notification.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 600px) {
+            .auth-container {
+                padding: 25px;
+            }
+            
+            .logo h1 {
+                font-size: 1.6em;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="logo">
+            <h1>🔐 نظام المصادقة</h1>
+            <p>أدخل كود الاشتراك للتحقق من الصلاحية</p>
+        </div>
+        
+        <div class="code-input-section">
+            <h2>كود الاشتراك</h2>
+            <div class="input-group">
+                <label for="subscriptionCode">الكود:</label>
+                <input 
+                    type="text" 
+                    id="subscriptionCode" 
+                    placeholder="أدخل كود الاشتراك (مثال: Bb20201)"
+                    value="Bb20201"
+                >
+            </div>
+            
+            <button class="btn" onclick="verifySubscription()">
+                <span class="btn-text">تحقق من الصلاحية</span>
+            </button>
+        </div>
+        
+        <div class="status-section" id="statusSection">
+            <div class="status-icon" id="statusIcon">
+                <i class="fas fa-key"></i>
+            </div>
+            <div class="status-message" id="statusMessage">
+                أدخل كود الاشتراك للتحقق
+            </div>
+            
+            <div class="subscription-details" id="subscriptionDetails">
+                <!-- تفاصيل الاشتراك ستظهر هنا -->
+            </div>
+            
+            <div class="actions" id="actionsSection" style="display: none;">
+                <button class="btn btn-secondary" onclick="saveToLocalStorage()">
+                    <i class="fas fa-save"></i> حفظ محلي
+                </button>
+                <button class="btn btn-secondary" onclick="openLayoutPage()">
+                    <i class="fas fa-external-link-alt"></i> فتح Layout
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+    
+    <script>
+        let subscriptionData = null;
+        
+        function verifySubscription() {
+            const code = document.getElementById('subscriptionCode').value.trim();
+            
+            if (!code) {
+                showNotification('يرجى إدخال كود الاشتراك', 'error');
+                return;
+            }
+            
+            // إظهار حالة التحميل
+            const btn = document.querySelector('.btn');
+            const btnText = document.querySelector('.btn-text');
+            btnText.innerHTML = '<span class="loading"></span> جاري التحقق...';
+            btn.disabled = true;
+            
+            // الاتصال بـ API
+            const apiUrl = `https://script.google.com/macros/s/AKfycbyXyhZPA-xMWsal6fpi-8dXV7hHBfjm8XEwGnHAAxEwSJAK3Qlcjh0zy3EOXbe6yGNm/exec?code=${encodeURIComponent(code)}`;
+            
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        subscriptionData = data.data;
+                        displaySubscriptionDetails(data.data);
+                        showNotification('✅ تم التحقق من الكود بنجاح', 'success');
+                        
+                        // حفظ تلقائي في Local Storage
+                        saveToLocalStorage();
+                    } else {
+                        showNotification('❌ كود الاشتراك غير صحيح', 'error');
+                        resetStatus();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showNotification('❌ خطأ في الاتصال بالخادم', 'error');
+                    resetStatus();
+                })
+                .finally(() => {
+                    // استعادة حالة الزر
+                    btnText.textContent = 'تحقق من الصلاحية';
+                    btn.disabled = false;
+                });
+        }
+        
+        function displaySubscriptionDetails(data) {
+            const statusSection = document.getElementById('statusSection');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusMessage = document.getElementById('statusMessage');
+            const detailsDiv = document.getElementById('subscriptionDetails');
+            const actionsSection = document.getElementById('actionsSection');
+            
+            // تحديث الأيقونة والرسالة
+            if (data.Status === 'Active') {
+                statusIcon.innerHTML = '<i class="fas fa-check-circle" style="color: #10b981;"></i>';
+                statusMessage.innerHTML = `✅ <strong>الاشتراك نشط</strong><br>${data.User}`;
+            } else {
+                statusIcon.innerHTML = '<i class="fas fa-times-circle" style="color: #ef4444;"></i>';
+                statusMessage.innerHTML = `❌ <strong>الاشتراك منتهي</strong><br>${data.User}`;
+            }
+            
+            // عرض التفاصيل
+            const startDate = new Date(data['تاريخ البدايه']);
+            const formattedDate = startDate.toLocaleDateString('ar-EG', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            detailsDiv.innerHTML = `
+                <div class="detail-item">
+                    <span class="detail-label">الكود:</span>
+                    <span class="detail-value">${data['الكود ']}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">تاريخ البداية:</span>
+                    <span class="detail-value">${formattedDate}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">مدة التفعيل:</span>
+                    <span class="detail-value">${data['مده التفعيل ']} يوم</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">الأيام المتبقية:</span>
+                    <span class="detail-value">${data['عدد الايام اللي ناقصه']} يوم</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">نوع الاشتراك:</span>
+                    <span class="detail-value">${data['نوع الاشتراك'] || 'غير محدد'}</span>
+                </div>
+            `;
+            
+            detailsDiv.style.display = 'block';
+            actionsSection.style.display = 'flex';
+            
+            // تحديث Local Storage
+            updateLocalStorage(data);
+        }
+        
+        function saveToLocalStorage() {
+            if (!subscriptionData) {
+                showNotification('❌ لا توجد بيانات لحفظها', 'error');
+                return;
+            }
+            
+            try {
+                localStorage.setItem('subscriptionData', JSON.stringify(subscriptionData));
+                localStorage.setItem('subscriptionLastUpdate', new Date().toISOString());
+                showNotification('💾 تم حفظ بيانات الاشتراك محلياً', 'success');
+            } catch (error) {
+                console.error('Error saving to localStorage:', error);
+                showNotification('❌ خطأ في حفظ البيانات محلياً', 'error');
+            }
+        }
+        
+        function updateLocalStorage(data) {
+            try {
+                localStorage.setItem('subscriptionData', JSON.stringify(data));
+                localStorage.setItem('subscriptionLastUpdate', new Date().toISOString());
+            } catch (error) {
+                console.error('Error updating localStorage:', error);
+            }
+        }
+        
+        function openLayoutPage() {
+            window.location.href = 'layout.html';
+        }
+        
+        function resetStatus() {
+            const statusIcon = document.getElementById('statusIcon');
+            const statusMessage = document.getElementById('statusMessage');
+            const detailsDiv = document.getElementById('subscriptionDetails');
+            const actionsSection = document.getElementById('actionsSection');
+            
+            statusIcon.innerHTML = '<i class="fas fa-key"></i>';
+            statusMessage.textContent = 'أدخل كود الاشتراك للتحقق';
+            detailsDiv.style.display = 'none';
+            actionsSection.style.display = 'none';
+        }
+        
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification show';
+            
+            // إزالة الإشعار بعد 5 ثواني
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 5000);
+        }
+        
+        // تحميل بيانات محفوظة مسبقاً
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                const savedData = localStorage.getItem('subscriptionData');
+                const savedCode = localStorage.getItem('subscriptionCode');
+                
+                if (savedData) {
+                    subscriptionData = JSON.parse(savedData);
+                    document.getElementById('subscriptionCode').value = subscriptionData['الكود '] || 'Bb20201';
+                    
+                    // التحقق التلقائي من الاشتراك
+                    setTimeout(() => {
+                        verifySubscription();
+                    }, 1000);
+                } else if (savedCode) {
+                    document.getElementById('subscriptionCode').value = savedCode;
+                }
+            } catch (error) {
+                console.error('Error loading saved data:', error);
+            }
+        });
+    </script>
+</body>
+</html>

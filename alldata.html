@@ -1,0 +1,3522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة العملاء المتكامل</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Header Styles -->
+    <link rel="stylesheet" href="header-styles.css">
+    
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <!-- jsPDF for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #dbeafe;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+            --light-color: #f8fafc;
+            --dark-color: #1e293b;
+            --gray-color: #64748b;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --radius: 10px;
+            --radius-sm: 6px;
+        }
+        
+        /* Dark Mode Colors */
+        .dark-mode {
+            --primary-color: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-light: #1e3a8a;
+            --light-color: #1e1e1e;
+            --dark-color: #f1f5f9;
+            --gray-color: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-top: 80px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .main-container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* ===== Dashboard Cards ===== */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: var(--light-color);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--primary-color);
+            border: 1px solid var(--border-color);
+        }
+        
+        .dark-mode .card {
+            background: #0f1825;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .card-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .card-1 .card-icon { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-2 .card-icon { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .card-3 .card-icon { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .card-4 .card-icon { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        
+        .card-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--dark-color);
+            margin-bottom: 8px;
+        }
+        
+        .card-label {
+            font-size: 14px;
+            color: var(--gray-color);
+            font-weight: 500;
+        }
+        
+        .card-trend {
+            font-size: 14px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .trend-up { color: var(--success-color); }
+        .trend-down { color: var(--danger-color); }
+        
+        /* ===== Action Bar ===== */
+        .action-bar {
+            background: var(--light-color);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            border: 1px solid var(--border-color);
+        }
+        
+        .search-container {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-family: 'Cairo', sans-serif;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: var(--light-color);
+            color: var(--dark-color);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-color);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(37, 99, 235, 0.2);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #0da271);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning-color), #e58a0b);
+            color: white;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--dark-color);
+        }
+        
+        .dark-mode .btn-outline {
+            background: #1e293b;
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        /* ===== Filter Section ===== */
+        .filter-section {
+            background: var(--light-color);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            display: none;
+            border: 1px solid var(--border-color);
+        }
+        
+        .dark-mode .filter-section {
+            background: #1e293b;
+        }
+        
+        .filter-section.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .filter-group {
+            margin-bottom: 10px;
+        }
+        
+        .filter-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 14px;
+        }
+        
+        .filter-select, .filter-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+            background: var(--light-color);
+            color: var(--dark-color);
+        }
+        
+        /* ===== Main Data Table ===== */
+        .data-container {
+            background: var(--light-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .dark-mode .data-container {
+            background: #1e293b;
+        }
+        
+        .table-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .table-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        
+        .table-tools {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        .main-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1400px;
+        }
+        
+        .main-table thead {
+            background: var(--primary-light);
+        }
+        
+        .dark-mode .main-table thead {
+            background: #2d3748;
+        }
+        
+        .main-table th {
+            padding: 15px 12px;
+            text-align: right;
+            font-weight: 700;
+            color: var(--dark-color);
+            font-size: 14px;
+            border-bottom: 2px solid var(--primary-color);
+            white-space: nowrap;
+        }
+        
+        .main-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            vertical-align: middle;
+            color: var(--dark-color);
+        }
+        
+        .main-table tbody tr {
+            transition: background 0.2s;
+        }
+        
+        .main-table tbody tr:hover {
+            background: rgba(37, 99, 235, 0.1);
+        }
+        
+        .dark-mode .main-table tbody tr:hover {
+            background: #2d3748;
+        }
+        
+        /* ===== Status Badges ===== */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .status-badge:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow);
+        }
+        
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        
+        .status-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+        
+        .status-completed {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+        
+        /* ===== Customer Info ===== */
+        .customer-code {
+            font-weight: 800;
+            color: var(--primary-dark);
+            font-family: 'Tajawal', sans-serif;
+        }
+        
+        .customer-name {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .phone-number {
+            direction: ltr;
+            text-align: left;
+            font-family: monospace;
+            background: rgba(37, 99, 235, 0.1);
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        
+        .dark-mode .phone-number {
+            background: #2d3748;
+        }
+        
+        .governorate-badge {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .dark-mode .governorate-badge {
+            background: #1e3a8a;
+            color: #93c5fd;
+        }
+        
+        /* ===== Action Buttons ===== */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            color: var(--gray-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .action-btn.view:hover {
+            background: #d1fae5;
+            color: var(--success-color);
+        }
+        
+        .action-btn.edit:hover {
+            background: #fef3c7;
+            color: var(--warning-color);
+        }
+        
+        .action-btn.delete:hover {
+            background: #fee2e2;
+            color: var(--danger-color);
+        }
+        
+        /* ===== Pagination ===== */
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .pagination-info {
+            color: var(--gray-color);
+            font-size: 14px;
+        }
+        
+        .pagination-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .pagination-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--border-color);
+            background: var(--light-color);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            transition: all 0.2s;
+            color: var(--dark-color);
+        }
+        
+        .dark-mode .pagination-btn {
+            background: #1e293b;
+        }
+        
+        .pagination-btn:hover:not(:disabled) {
+            background: var(--primary-light);
+            border-color: var(--primary-color);
+        }
+        
+        .pagination-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* ===== Footer ===== */
+        .app-footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray-color);
+            font-size: 14px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 50px;
+        }
+        
+        /* ===== Modal Styles ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(3px);
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal {
+            background: var(--light-color);
+            width: 100%;
+            max-width: 800px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-xl);
+            animation: modalSlide 0.4s ease;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+        }
+        
+        .dark-mode .modal {
+            background: #1e293b;
+        }
+        
+        @keyframes modalSlide {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, var(--primary-light), var(--light-color));
+        }
+        
+        .dark-mode .modal-header {
+            background: linear-gradient(135deg, #1e3a8a, #1e293b);
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray-color);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .modal-close:hover {
+            background: #fee2e2;
+            color: var(--danger-color);
+        }
+        
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+        
+        .modal-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            background: rgba(37, 99, 235, 0.05);
+        }
+        
+        .dark-mode .modal-footer {
+            background: #2d3748;
+        }
+        
+        /* ===== Customer View Card ===== */
+        .customer-view-card {
+            background: var(--light-color);
+            border-radius: var(--radius);
+            padding: 30px;
+            border: 2px solid var(--primary-color);
+            box-shadow: var(--shadow-lg);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .dark-mode .customer-view-card {
+            background: #1e293b;
+        }
+        
+        .customer-view-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .customer-view-code {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .customer-view-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        
+        .customer-view-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .customer-view-group {
+            margin-bottom: 15px;
+        }
+        
+        .customer-view-label {
+            font-size: 12px;
+            color: var(--gray-color);
+            margin-bottom: 5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .customer-view-value {
+            font-size: 16px;
+            color: var(--dark-color);
+            font-weight: 500;
+            padding: 8px 12px;
+            background: rgba(37, 99, 235, 0.05);
+            border-radius: var(--radius-sm);
+            border-right: 3px solid var(--primary-color);
+        }
+        
+        .dark-mode .customer-view-value {
+            background: #2d3748;
+        }
+        
+        /* ===== Update Dropdown ===== */
+        .update-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .update-dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--light-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-lg);
+            z-index: 100;
+            min-width: 180px;
+            display: none;
+            padding: 10px;
+        }
+        
+        .dark-mode .update-dropdown-menu {
+            background: #1e293b;
+        }
+        
+        .update-dropdown.active .update-dropdown-menu {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+        
+        .update-option {
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 5px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .update-option:hover {
+            background: var(--primary-light);
+        }
+        
+        .dark-mode .update-option:hover {
+            background: #2d3748;
+        }
+        
+        /* ===== Form Styles ===== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 14px;
+        }
+        
+        .form-label.required::after {
+            content: " *";
+            color: var(--danger-color);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: var(--light-color);
+            color: var(--dark-color);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        /* ===== Update Sections ===== */
+        .update-section {
+            background: rgba(37, 99, 235, 0.05);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .dark-mode .update-section {
+            background: #2d3748;
+        }
+        
+        .update-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* ===== Status Messages ===== */
+        .status-message {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 16px 20px;
+            border-radius: var(--radius);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            box-shadow: var(--shadow-lg);
+            z-index: 999;
+            animation: slideUp 0.3s ease;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            border-right: 4px solid;
+        }
+        
+        .status-message.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-right-color: var(--success-color);
+        }
+        
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-right-color: var(--danger-color);
+        }
+        
+        .status-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-right-color: var(--warning-color);
+        }
+        
+        .status-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: inherit;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        
+        .status-close:hover {
+            opacity: 1;
+        }
+        
+        /* ===== Loading Overlay ===== */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            backdrop-filter: blur(3px);
+        }
+        
+        .dark-mode .loading-overlay {
+            background: rgba(15, 23, 42, 0.9);
+        }
+        
+        .loading-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .loading-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* ===== Export Menu ===== */
+        .export-menu {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .export-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: var(--light-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-lg);
+            z-index: 100;
+            min-width: 180px;
+            display: none;
+            padding: 10px;
+        }
+        
+        .dark-mode .export-dropdown {
+            background: #1e293b;
+        }
+        
+        .export-menu.active .export-dropdown {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+        
+        .export-option {
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark-color);
+        }
+        
+        .export-option:hover {
+            background: var(--primary-light);
+        }
+        
+        .dark-mode .export-option:hover {
+            background: #2d3748;
+        }
+        
+        /* ===== Column Toggle ===== */
+        .columns-menu {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .columns-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: var(--light-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-lg);
+            z-index: 100;
+            min-width: 220px;
+            display: none;
+            padding: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .dark-mode .columns-dropdown {
+            background: #1e293b;
+        }
+        
+        .columns-menu.active .columns-dropdown {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+        
+        .column-option {
+            padding: 8px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark-color);
+        }
+        
+        .column-option:hover {
+            color: var(--primary-color);
+        }
+        
+        .column-checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+        }
+        
+        /* ===== Responsive Design ===== */
+        @media (max-width: 768px) {
+            body {
+                padding-top: 70px;
+            }
+            
+            .main-container {
+                padding: 15px;
+            }
+            
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-container {
+                min-width: 100%;
+            }
+            
+            .btn-group {
+                justify-content: center;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .modal {
+                max-height: 80vh;
+            }
+            
+            .customer-view-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .table-tools {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .pagination-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .modal-header {
+                padding: 16px;
+            }
+            
+            .modal-body {
+                padding: 16px;
+            }
+            
+            .modal-footer {
+                padding: 16px;
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        /* ===== Empty State ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-state-icon {
+            font-size: 64px;
+            color: var(--border-color);
+            margin-bottom: 20px;
+        }
+        
+        .empty-state-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+        }
+        
+        .empty-state-text {
+            color: var(--gray-color);
+            margin-bottom: 30px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* ===== Quick Actions ===== */
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-action-btn {
+            padding: 8px 16px;
+            background: var(--light-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .dark-mode .quick-action-btn {
+            background: #1e293b;
+        }
+        
+        .quick-action-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: var(--primary-light);
+        }
+        
+        .dark-mode .quick-action-btn:hover {
+            background: #2d3748;
+        }
+        
+        .quick-action-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        /* ===== Sales Column ===== */
+        .sales-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Live Header -->
+    <header class="live-header top-header" id="liveHeader" style="position: fixed; top: 0; width: 100%; z-index: 1000;">
+        <div class="header-content">
+            <!-- Logo -->
+            <div class="header-logo" id="headerLogoContainer">
+                <img src="" alt="Logo" id="headerLogoImage" class="hidden">
+                <span id="headerLogoText" class="logo-text">نظام إدارة العملاء</span>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="header-nav" id="headerNavigation">
+                <!-- Navigation items loaded dynamically -->
+            </nav>
+
+            <!-- Right Section -->
+            <div class="flex gap-3 flex-center">
+                <!-- Theme Switch -->
+                <div class="theme-switch-container" id="themeSwitchContainer">
+                    <label class="theme-switch">
+                        <input type="checkbox" id="themeSwitch" class="theme-switch__checkbox">
+                        <div class="theme-switch__container">
+                            <div class="theme-switch__circle-container">
+                                <div class="theme-switch__sun-moon-container">
+                                    <div class="theme-switch__moon">
+                                        <div class="theme-switch__spot"></div>
+                                        <div class="theme-switch__spot"></div>
+                                        <div class="theme-switch__spot"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="theme-switch__clouds"></div>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Notifications Module -->
+                <div class="notifications-module">
+                    <button class="notifications-btn" id="notificationsBtn">
+                        <i class="fas fa-bell"></i>
+                        <div class="notifications-badge" id="notificationsBadge">3</div>
+                    </button>
+                    
+                    <div class="notifications-panel" id="notificationsPanel">
+                        <div class="notifications-header">
+                            <div class="notifications-title">الإشعارات</div>
+                            <button class="mark-all-read">
+                                <i class="fas fa-check-double"></i>
+                                تعيين الكل كمقروء
+                            </button>
+                        </div>
+                        <div class="notifications-list" id="notificationsList">
+                            <!-- Notifications loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subscription Module -->
+                <div class="subscription-module">
+                    <button class="subscription-btn" id="subscriptionBtn">
+                        <i class="fas fa-crown"></i>
+                        <span>الاشتراك</span>
+                    </button>
+                    
+                    <div class="subscription-panel" id="subscriptionPanel">
+                        <div class="mb-4">
+                            <h4 class="mb-3"><i class="fas fa-crown"></i> حالة الاشتراك</h4>
+                            <div id="subscriptionDetails">
+                                <!-- Subscription details loaded dynamically -->
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-2">
+                            <button class="btn btn-primary flex-1" onclick="upgradeSubscription()">
+                                <i class="fas fa-arrow-up"></i>
+                                ترقية
+                            </button>
+                            <button class="btn btn-outline flex-1" onclick="contactSupport()">
+                                <i class="fas fa-headset"></i>
+                                دعم
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Menu -->
+                <div class="user-menu-module">
+                    <div class="user-btn" id="userBtn">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    
+                    <div class="user-dropdown" id="userDropdown">
+                        <!-- User menu items loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Dashboard Cards -->
+        <div class="dashboard-cards">
+            <div class="card card-1">
+                <div class="card-header">
+                    <div>
+                        <div class="card-value" id="totalCustomers">0</div>
+                        <div class="card-label">إجمالي العملاء</div>
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+                <div class="card-trend trend-up" id="totalTrend">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>تحميل...</span>
+                </div>
+            </div>
+            
+            <div class="card card-2">
+                <div class="card-header">
+                    <div>
+                        <div class="card-value" id="activeCustomers">0</div>
+                        <div class="card-label">عملاء نشطين</div>
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                </div>
+                <div class="card-trend trend-up" id="activeTrend">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>تحميل...</span>
+                </div>
+            </div>
+            
+            <div class="card card-3">
+                <div class="card-header">
+                    <div>
+                        <div class="card-value" id="pendingUpdates">0</div>
+                        <div class="card-label">تحديثات معلقة</div>
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+                <div class="card-trend trend-down" id="pendingTrend">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>تحميل...</span>
+                </div>
+            </div>
+            
+            <div class="card card-4">
+                <div class="card-header">
+                    <div>
+                        <div class="card-value" id="totalGovernorates">0</div>
+                        <div class="card-label">محافظة مختلفة</div>
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                </div>
+                <div class="card-trend trend-up" id="governorateTrend">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>تحميل...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <div class="search-container">
+                <input type="text" class="search-input" id="searchInput" placeholder="ابحث في أي حقل...">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn btn-primary" id="addCustomerBtn">
+                    <i class="fas fa-plus"></i>
+                    إضافة عميل
+                </button>
+                <button class="btn btn-success" id="refreshDataBtn">
+                    <i class="fas fa-sync-alt"></i>
+                    تحديث البيانات
+                </button>
+                <button class="btn btn-warning" id="toggleFilterBtn">
+                    <i class="fas fa-filter"></i>
+                    تصفية النتائج
+                </button>
+                <div class="export-menu" id="exportMenu">
+                    <button class="btn btn-outline" id="exportBtn">
+                        <i class="fas fa-file-export"></i>
+                        تصدير
+                    </button>
+                    <div class="export-dropdown" id="exportDropdown">
+                        <div class="export-option" onclick="exportToCSV()">
+                            <i class="fas fa-file-csv"></i>
+                            تصدير كـ CSV
+                        </div>
+                        <div class="export-option" onclick="exportToExcel()">
+                            <i class="fas fa-file-excel"></i>
+                            تصدير كـ Excel
+                        </div>
+                        <div class="export-option" onclick="exportToPDF()">
+                            <i class="fas fa-file-pdf"></i>
+                            تصدير كـ PDF
+                        </div>
+                    </div>
+                </div>
+                <div class="columns-menu" id="columnsMenu">
+                    <button class="btn btn-outline btn-icon" id="toggleColumnsBtn" title="إظهار/إخفاء الأعمدة">
+                        <i class="fas fa-columns"></i>
+                    </button>
+                    <div class="columns-dropdown" id="columnsDropdown">
+                        <!-- Columns will be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section" id="filterSection">
+            <div class="filter-header">
+                <h3>تصفية البيانات المتقدم</h3>
+                <button class="btn btn-outline" id="clearFiltersBtn">
+                    <i class="fas fa-times"></i>
+                    مسح الفلاتر
+                </button>
+            </div>
+            
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label class="filter-label">حالة العميل</label>
+                    <select class="filter-select" id="filterStatus">
+                        <option value="">جميع الحالات</option>
+                        <!-- سيتم تعبئتها ديناميكياً -->
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">المحافظة</label>
+                    <select class="filter-select" id="filterGovernorate">
+                        <option value="">جميع المحافظات</option>
+                        <!-- سيتم تعبئتها ديناميكياً -->
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Update 1</label>
+                    <select class="filter-select" id="filterUpdate1">
+                        <option value="">جميع الحالات</option>
+                        <!-- سيتم تعبئتها ديناميكياً -->
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Update 2</label>
+                    <select class="filter-select" id="filterUpdate2">
+                        <option value="">جميع الحالات</option>
+                        <!-- سيتم تعبئتها ديناميكياً -->
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Update 3</label>
+                    <select class="filter-select" id="filterUpdate3">
+                        <option value="">جميع الحالات</option>
+                        <!-- سيتم تعبئتها ديناميكياً -->
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">السيلز</label>
+                    <select class="filter-select" id="filterSales">
+                        <option value="">جميع السيلز</option>
+                        <!-- سيتم تعبئتها ديناميكياً -->
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">تاريخ الإنشاء</label>
+                    <input type="date" class="filter-input" id="filterDateFrom">
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">إلى تاريخ</label>
+                    <input type="date" class="filter-input" id="filterDateTo">
+                </div>
+            </div>
+            
+            <div class="quick-actions" id="quickFilters">
+                <!-- سيتم تعبئتها ديناميكياً -->
+            </div>
+            
+            <div style="text-align: left; margin-top: 15px;">
+                <button class="btn btn-primary" id="applyFiltersBtn">
+                    <i class="fas fa-check"></i>
+                    تطبيق الفلاتر
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Data Table -->
+        <div class="data-container">
+            <div class="table-header">
+                <h2 class="table-title">قائمة العملاء</h2>
+                <div class="table-tools">
+                    <div class="pagination-info" id="paginationInfo">
+                        عرض 0 من 0 سجل
+                    </div>
+                    <button class="btn btn-outline btn-icon" id="printTableBtn" title="طباعة PDF">
+                        <i class="fas fa-print"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="main-table" id="customersTable">
+                    <thead id="tableHeaders">
+                        <!-- سيتم تعبئتها ديناميكياً -->
+                    </thead>
+                    <tbody id="customersTableBody">
+                        <!-- سيتم تعبئتها ديناميكياً -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container">
+            <div class="pagination-info" id="pageInfo">
+                الصفحة 1 من 1
+            </div>
+            <div class="pagination-buttons" id="paginationButtons">
+                <!-- سيتم تعبئتها ديناميكياً -->
+            </div>
+            <select class="filter-select" id="pageSizeSelect" style="width: 80px;">
+                <option value="10">10</option>
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="app-footer">
+        <p>© 2024 نظام إدارة العملاء المتكامل | تم التطوير باستخدام Supabase | آخر تحديث: <span id="lastUpdateTime">--/--/---- --:--</span></p>
+    </div>
+
+    <!-- Modal لعرض/تعديل العميل -->
+    <div class="modal-overlay" id="customerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">إضافة عميل جديد</h2>
+                <button class="modal-close" id="closeModalBtn">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <form id="customerForm">
+                    <input type="hidden" id="customerId">
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label required">كود العميل</label>
+                            <input type="text" class="form-control" id="customerCode" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label required">اسم العميل</label>
+                            <input type="text" class="form-control" id="customerName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label required">الرقم الرئيسي</label>
+                            <input type="tel" class="form-control" id="phone1" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">رقم آخر</label>
+                            <input type="tel" class="form-control" id="phone2">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label required">المحافظة</label>
+                            <select class="form-control" id="governorate" required>
+                                <option value="">اختر المحافظة</option>
+                                <!-- سيتم تعبئتها ديناميكياً -->
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">العنوان</label>
+                            <input type="text" class="form-control" id="address">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">السيلز</label>
+                            <input type="text" class="form-control" id="salesPerson" placeholder="اسم السيلز">
+                        </div>
+                    </div>
+                    
+                    <!-- Update 1 Section -->
+                    <div class="update-section">
+                        <h3 class="update-title">
+                            <i class="fas fa-sync-alt"></i>
+                            Update 1
+                        </h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">الحالة</label>
+                                <select class="form-control" id="update1Status">
+                                    <option value="">اختر الحالة</option>
+                                    <!-- سيتم تعبئتها ديناميكياً -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">التاريخ</label>
+                                <input type="date" class="form-control" id="update1Date" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Update 2 Section -->
+                    <div class="update-section">
+                        <h3 class="update-title">
+                            <i class="fas fa-sync"></i>
+                            Update 2
+                        </h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">الحالة</label>
+                                <select class="form-control" id="update2Status">
+                                    <option value="">اختر الحالة</option>
+                                    <!-- سيتم تعبئتها ديناميكياً -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">التاريخ</label>
+                                <input type="date" class="form-control" id="update2Date" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Update 3 Section -->
+                    <div class="update-section">
+                        <h3 class="update-title">
+                            <i class="fas fa-redo"></i>
+                            Update 3
+                        </h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">الحالة</label>
+                                <select class="form-control" id="update3Status">
+                                    <option value="">اختر الحالة</option>
+                                    <!-- سيتم تعبئتها ديناميكياً -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">التاريخ</label>
+                                <input type="date" class="form-control" id="update3Date" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Notes Section -->
+                    <div class="form-group">
+                        <label class="form-label">ملاحظات</label>
+                        <textarea class="form-control form-textarea" id="notes" placeholder="أدخل أي ملاحظات إضافية..."></textarea>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelBtn">
+                    <i class="fas fa-times"></i>
+                    إلغاء
+                </button>
+                <button class="btn btn-primary" id="saveCustomerBtn">
+                    <i class="fas fa-save"></i>
+                    حفظ البيانات
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal لعرض بيانات العميل -->
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal" style="max-width: 700px;">
+            <div class="modal-header">
+                <h2 class="modal-title">تفاصيل العميل</h2>
+                <button class="modal-close" onclick="closeViewModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div id="customerViewContent">
+                    <!-- سيتم تعبئتها ديناميكياً -->
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeViewModal()">
+                    <i class="fas fa-times"></i>
+                    إغلاق
+                </button>
+                <button class="btn btn-primary" id="editCustomerBtn">
+                    <i class="fas fa-edit"></i>
+                    تعديل
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loadingText">جاري تحميل البيانات...</div>
+    </div>
+
+    <!-- Status Message -->
+    <div class="status-message" id="statusMessage">
+        <span id="statusMessageText"></span>
+        <button class="status-close" id="closeStatusBtn">&times;</button>
+    </div>
+
+    <!-- Header Script -->
+    <script src="header-script.js"></script>
+
+    <!-- Main Application Script -->
+    <script>
+        // ===== تكوين Supabase =====
+        const SUPABASE_CONFIG = {
+            URL: 'https://ylqthynbjlgbpfwrboro.supabase.co',
+            KEY: 'sb_publishable_F9sNnV_d0H8H4_qJF0oBvQ_zjiOgaj6'
+        };
+        
+        // ===== حالة التطبيق =====
+        let appState = {
+            customers: [],
+            filteredCustomers: [],
+            currentPage: 1,
+            pageSize: 25,
+            totalPages: 1,
+            filters: {
+                search: '',
+                status: '',
+                governorate: '',
+                update1: '',
+                update2: '',
+                update3: '',
+                sales: '',
+                dateFrom: '',
+                dateTo: ''
+            },
+            governorates: [],
+            statuses: [],
+            salesPersons: [],
+            visibleColumns: {
+                id: true,
+                customer_code: true,
+                customer_name: true,
+                phone_1: true,
+                phone_2: true,
+                governorate: true,
+                update_1: true,
+                update_2: true,
+                update_3: true,
+                sales_person: true,
+                updated_at: true,
+                actions: true
+            },
+            columnOrder: [
+                'id', 'customer_code', 'customer_name', 'phone_1', 'phone_2',
+                'governorate', 'update_1', 'update_2', 'update_3', 
+                'sales_person', 'updated_at', 'actions'
+            ],
+            sortField: 'created_at',
+            sortDirection: 'desc',
+            previousMonthData: null
+        };
+        
+        // ===== عناصر DOM الرئيسية =====
+        const elements = {
+            // Dashboard
+            totalCustomers: document.getElementById('totalCustomers'),
+            activeCustomers: document.getElementById('activeCustomers'),
+            pendingUpdates: document.getElementById('pendingUpdates'),
+            totalGovernorates: document.getElementById('totalGovernorates'),
+            totalTrend: document.getElementById('totalTrend'),
+            activeTrend: document.getElementById('activeTrend'),
+            pendingTrend: document.getElementById('pendingTrend'),
+            governorateTrend: document.getElementById('governorateTrend'),
+            
+            // Action Bar
+            searchInput: document.getElementById('searchInput'),
+            addCustomerBtn: document.getElementById('addCustomerBtn'),
+            refreshDataBtn: document.getElementById('refreshDataBtn'),
+            toggleFilterBtn: document.getElementById('toggleFilterBtn'),
+            exportMenu: document.getElementById('exportMenu'),
+            exportBtn: document.getElementById('exportBtn'),
+            exportDropdown: document.getElementById('exportDropdown'),
+            columnsMenu: document.getElementById('columnsMenu'),
+            toggleColumnsBtn: document.getElementById('toggleColumnsBtn'),
+            columnsDropdown: document.getElementById('columnsDropdown'),
+            
+            // Filter Section
+            filterSection: document.getElementById('filterSection'),
+            filterStatus: document.getElementById('filterStatus'),
+            filterGovernorate: document.getElementById('filterGovernorate'),
+            filterUpdate1: document.getElementById('filterUpdate1'),
+            filterUpdate2: document.getElementById('filterUpdate2'),
+            filterUpdate3: document.getElementById('filterUpdate3'),
+            filterSales: document.getElementById('filterSales'),
+            filterDateFrom: document.getElementById('filterDateFrom'),
+            filterDateTo: document.getElementById('filterDateTo'),
+            clearFiltersBtn: document.getElementById('clearFiltersBtn'),
+            applyFiltersBtn: document.getElementById('applyFiltersBtn'),
+            quickFilters: document.getElementById('quickFilters'),
+            
+            // Table
+            tableHeaders: document.getElementById('tableHeaders'),
+            customersTableBody: document.getElementById('customersTableBody'),
+            paginationInfo: document.getElementById('paginationInfo'),
+            pageInfo: document.getElementById('pageInfo'),
+            paginationButtons: document.getElementById('paginationButtons'),
+            pageSizeSelect: document.getElementById('pageSizeSelect'),
+            printTableBtn: document.getElementById('printTableBtn'),
+            
+            // Modal
+            customerModal: document.getElementById('customerModal'),
+            modalTitle: document.getElementById('modalTitle'),
+            customerId: document.getElementById('customerId'),
+            customerCode: document.getElementById('customerCode'),
+            customerName: document.getElementById('customerName'),
+            phone1: document.getElementById('phone1'),
+            phone2: document.getElementById('phone2'),
+            governorate: document.getElementById('governorate'),
+            address: document.getElementById('address'),
+            salesPerson: document.getElementById('salesPerson'),
+            update1Status: document.getElementById('update1Status'),
+            update1Date: document.getElementById('update1Date'),
+            update2Status: document.getElementById('update2Status'),
+            update2Date: document.getElementById('update2Date'),
+            update3Status: document.getElementById('update3Status'),
+            update3Date: document.getElementById('update3Date'),
+            notes: document.getElementById('notes'),
+            closeModalBtn: document.getElementById('closeModalBtn'),
+            cancelBtn: document.getElementById('cancelBtn'),
+            saveCustomerBtn: document.getElementById('saveCustomerBtn'),
+            customerForm: document.getElementById('customerForm'),
+            
+            // View Modal
+            viewModal: document.getElementById('viewModal'),
+            customerViewContent: document.getElementById('customerViewContent'),
+            editCustomerBtn: document.getElementById('editCustomerBtn'),
+            
+            // Loading & Status
+            loadingOverlay: document.getElementById('loadingOverlay'),
+            loadingText: document.getElementById('loadingText'),
+            statusMessage: document.getElementById('statusMessage'),
+            statusMessageText: document.getElementById('statusMessageText'),
+            closeStatusBtn: document.getElementById('closeStatusBtn'),
+            lastUpdateTime: document.getElementById('lastUpdateTime')
+        };
+        
+        // ===== تهيئة التطبيق =====
+        document.addEventListener('DOMContentLoaded', async () => {
+            // تهيئة المستمعين للأحداث
+            initializeEventListeners();
+            
+            // تحميل البيانات الأولية
+            await loadInitialData();
+            
+            // تحديث الوقت الحالي
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 60000);
+            
+            // تعيين التاريخ الحالي لحقول التاريخ
+            setCurrentDateForUpdateFields();
+        });
+        
+        function initializeEventListeners() {
+            // البحث
+            elements.searchInput.addEventListener('input', debounce(handleSearch, 300));
+            
+            // الأزرار الرئيسية
+            elements.addCustomerBtn.addEventListener('click', () => openCustomerModal());
+            elements.refreshDataBtn.addEventListener('click', loadAllData);
+            elements.toggleFilterBtn.addEventListener('click', toggleFilterSection);
+            
+            // التصدير
+            elements.exportBtn.addEventListener('click', toggleExportMenu);
+            
+            // إدارة الأعمدة
+            elements.toggleColumnsBtn.addEventListener('click', toggleColumnsMenu);
+            
+            // الفلاتر
+            elements.clearFiltersBtn.addEventListener('click', clearFilters);
+            elements.applyFiltersBtn.addEventListener('click', applyFilters);
+            
+            // الترقيم
+            elements.pageSizeSelect.addEventListener('change', handlePageSizeChange);
+            elements.printTableBtn.addEventListener('click', printTableAsPDF);
+            
+            // الـ Modal
+            elements.closeModalBtn.addEventListener('click', () => closeModal());
+            elements.cancelBtn.addEventListener('click', () => closeModal());
+            elements.saveCustomerBtn.addEventListener('click', saveCustomer);
+            elements.customerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                saveCustomer();
+            });
+            
+            // View Modal
+            elements.editCustomerBtn.addEventListener('click', () => {
+                const customerId = elements.editCustomerBtn.getAttribute('data-customer-id');
+                closeViewModal();
+                openCustomerModal(customerId);
+            });
+            
+            // الرسائل
+            elements.closeStatusBtn.addEventListener('click', hideStatusMessage);
+            
+            // إغلاق القوائم عند النقر خارجها
+            document.addEventListener('click', (e) => {
+                if (!elements.exportMenu.contains(e.target) && elements.exportMenu.classList.contains('active')) {
+                    elements.exportMenu.classList.remove('active');
+                }
+                if (!elements.columnsMenu.contains(e.target) && elements.columnsMenu.classList.contains('active')) {
+                    elements.columnsMenu.classList.remove('active');
+                }
+            });
+            
+            // إغلاق الـ Modal بالنقر خارجها
+            elements.customerModal.addEventListener('click', (e) => {
+                if (e.target === elements.customerModal) {
+                    closeModal();
+                }
+            });
+            
+            elements.viewModal.addEventListener('click', (e) => {
+                if (e.target === elements.viewModal) {
+                    closeViewModal();
+                }
+            });
+        }
+        
+        // ===== دوال تحميل البيانات =====
+        async function loadInitialData() {
+            showLoading('جاري تحميل البيانات...');
+            try {
+                await Promise.all([
+                    loadCustomers(),
+                    loadEnums(),
+                    loadPreviousMonthData()
+                ]);
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                showStatusMessage('خطأ في تحميل البيانات: ' + error.message, 'error');
+            }
+        }
+        
+        async function loadAllData() {
+            showLoading('جاري تحديث البيانات...');
+            try {
+                await Promise.all([
+                    loadCustomers(),
+                    loadEnums(),
+                    loadPreviousMonthData()
+                ]);
+                hideLoading();
+                showStatusMessage('تم تحديث البيانات بنجاح', 'success');
+            } catch (error) {
+                hideLoading();
+                showStatusMessage('خطأ في تحديث البيانات: ' + error.message, 'error');
+            }
+        }
+        
+        async function loadCustomers() {
+            try {
+                const response = await fetch(
+                    `${SUPABASE_CONFIG.URL}/rest/v1/master_data?select=*&order=created_at.desc`,
+                    {
+                        method: 'GET',
+                        headers: {
+                            'apikey': SUPABASE_CONFIG.KEY,
+                            'Authorization': `Bearer ${SUPABASE_CONFIG.KEY}`,
+                            'Content-Type': 'application/json'
+                        }
+                    }
+                );
+                
+                if (!response.ok) {
+                    throw new Error(`خطأ ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                appState.customers = data.map(customer => ({
+                    id: customer.id,
+                    customer_code: customer.customer_code || '',
+                    customer_name: customer.customer_name || '',
+                    phone_1: customer.phone_1 || '',
+                    phone_2: customer.phone_2 || '',
+                    address: customer.address || '',
+                    governorate: customer.governorate || '',
+                    update_1: customer.update_1 || '',
+                    update_1_date: customer.update_1_date || '',
+                    update_2: customer.update_2 || '',
+                    update_2_date: customer.update_2_date || '',
+                    update_3: customer.update_3 || '',
+                    update_3_date: customer.update_3_date || '',
+                    sales_person: customer.sales_person || '',
+                    notes: customer.notes || '',
+                    created_at: customer.created_at || new Date().toISOString(),
+                    updated_at: customer.updated_at || new Date().toISOString()
+                }));
+                
+                appState.filteredCustomers = [...appState.customers];
+                updateDashboard();
+                updateTable();
+                updatePagination();
+                updateQuickFilters();
+                updateColumnDropdown();
+                
+            } catch (error) {
+                console.error('Error loading customers:', error);
+                showStatusMessage('فشل في تحميل البيانات من Supabase. تأكد من إعدادات CORS.', 'error');
+                
+                // عرض بيانات تجريبية
+                appState.customers = getSampleData();
+                appState.filteredCustomers = [...appState.customers];
+                updateDashboard();
+                updateTable();
+                updatePagination();
+                updateQuickFilters();
+                updateColumnDropdown();
+            }
+        }
+        
+        async function loadEnums() {
+            try {
+                // تحميل المحافظات من قاعدة البيانات
+                const governorates = [...new Set(appState.customers
+                    .map(c => c.governorate)
+                    .filter(g => g && g.trim())
+                )].sort();
+                
+                appState.governorates = governorates;
+                
+                // تحديث قائمة المحافظات
+                updateSelectOptions(elements.governorate, governorates);
+                updateSelectOptions(elements.filterGovernorate, governorates, 'جميع المحافظات');
+                
+                // تحميل حالات التحديث من قاعدة البيانات
+                const allStatuses = [
+                    ...new Set([
+                        ...appState.customers.map(c => c.update_1),
+                        ...appState.customers.map(c => c.update_2),
+                        ...appState.customers.map(c => c.update_3)
+                    ].filter(s => s && s.trim()))
+                ].sort();
+                
+                appState.statuses = allStatuses;
+                
+                // تحديث قوائم الحالات
+                updateSelectOptions(elements.update1Status, allStatuses);
+                updateSelectOptions(elements.update2Status, allStatuses);
+                updateSelectOptions(elements.update3Status, allStatuses);
+                updateSelectOptions(elements.filterStatus, allStatuses, 'جميع الحالات');
+                updateSelectOptions(elements.filterUpdate1, allStatuses, 'جميع الحالات');
+                updateSelectOptions(elements.filterUpdate2, allStatuses, 'جميع الحالات');
+                updateSelectOptions(elements.filterUpdate3, allStatuses, 'جميع الحالات');
+                
+                // تحميل أسماء السيلز
+                const salesPersons = [...new Set(appState.customers
+                    .map(c => c.sales_person)
+                    .filter(s => s && s.trim())
+                )].sort();
+                
+                appState.salesPersons = salesPersons;
+                updateSelectOptions(elements.filterSales, salesPersons, 'جميع السيلز');
+                
+            } catch (error) {
+                console.error('Error loading enums:', error);
+            }
+        }
+        
+        async function loadPreviousMonthData() {
+            // في الواقع، سيتم تحميل هذا من قاعدة البيانات
+            // هنا نستخدم بيانات افتراضية
+            const lastMonth = new Date();
+            lastMonth.setMonth(lastMonth.getMonth() - 1);
+            
+            appState.previousMonthData = {
+                totalCustomers: Math.floor(appState.customers.length * 0.88),
+                activeCustomers: Math.floor(
+                    appState.customers.filter(c => 
+                        c.update_1 === 'مهتم' || c.update_2 === 'مهتم' || c.update_3 === 'مهتم'
+                    ).length * 0.92
+                ),
+                pendingUpdates: Math.floor(
+                    appState.customers.filter(c => 
+                        c.update_1 === 'قيد المراجعة' || c.update_2 === 'قيد المراجعة' || c.update_3 === 'قيد المراجعة' ||
+                        c.update_1 === 'معلق' || c.update_2 === 'معلق' || c.update_3 === 'معلق'
+                    ).length * 1.05
+                ),
+                governorates: Math.max(0, new Set(appState.customers.map(c => c.governorate)).size - 3)
+            };
+            
+            updateDashboardTrends();
+        }
+        
+        // ===== تحديث واجهة المستخدم =====
+        function updateDashboard() {
+            const total = appState.customers.length;
+            const active = appState.customers.filter(c => 
+                c.update_1 === 'مهتم' || c.update_2 === 'مهتم' || c.update_3 === 'مهتم'
+            ).length;
+            
+            const pending = appState.customers.filter(c => 
+                c.update_1 === 'قيد المراجعة' || c.update_2 === 'قيد المراجعة' || c.update_3 === 'قيد المراجعة' ||
+                c.update_1 === 'معلق' || c.update_2 === 'معلق' || c.update_3 === 'معلق'
+            ).length;
+            
+            const governorates = new Set(appState.customers
+                .map(c => c.governorate)
+                .filter(g => g && g.trim())
+            ).size;
+            
+            elements.totalCustomers.textContent = total.toLocaleString();
+            elements.activeCustomers.textContent = active.toLocaleString();
+            elements.pendingUpdates.textContent = pending.toLocaleString();
+            elements.totalGovernorates.textContent = governorates.toLocaleString();
+        }
+        
+        function updateDashboardTrends() {
+            if (!appState.previousMonthData) return;
+            
+            const current = {
+                total: appState.customers.length,
+                active: appState.customers.filter(c => 
+                    c.update_1 === 'مهتم' || c.update_2 === 'مهتم' || c.update_3 === 'مهتم'
+                ).length,
+                pending: appState.customers.filter(c => 
+                    c.update_1 === 'قيد المراجعة' || c.update_2 === 'قيد المراجعة' || c.update_3 === 'قيد المراجعة' ||
+                    c.update_1 === 'معلق' || c.update_2 === 'معلق' || c.update_3 === 'معلق'
+                ).length,
+                governorates: new Set(appState.customers.map(c => c.governorate)).size
+            };
+            
+            const previous = appState.previousMonthData;
+            
+            // حساب النسب المئوية للتغيير
+            const totalChange = previous.total > 0 ? ((current.total - previous.total) / previous.total * 100).toFixed(1) : '0.0';
+            const activeChange = previous.active > 0 ? ((current.active - previous.active) / previous.active * 100).toFixed(1) : '0.0';
+            const pendingChange = previous.pending > 0 ? ((current.pending - previous.pending) / previous.pending * 100).toFixed(1) : '0.0';
+            const governorateChange = previous.governorates > 0 ? (current.governorates - previous.governorates) : 0;
+            
+            // تحديث التوجهات
+            elements.totalTrend.innerHTML = `
+                <i class="fas fa-arrow-${totalChange >= 0 ? 'up' : 'down'}"></i>
+                <span>${totalChange >= 0 ? 'زيادة' : 'انخفاض'} ${Math.abs(totalChange)}% هذا الشهر</span>
+            `;
+            elements.totalTrend.className = `card-trend ${totalChange >= 0 ? 'trend-up' : 'trend-down'}`;
+            
+            elements.activeTrend.innerHTML = `
+                <i class="fas fa-arrow-${activeChange >= 0 ? 'up' : 'down'}"></i>
+                <span>${activeChange >= 0 ? 'زيادة' : 'انخفاض'} ${Math.abs(activeChange)}% هذا الشهر</span>
+            `;
+            elements.activeTrend.className = `card-trend ${activeChange >= 0 ? 'trend-up' : 'trend-down'}`;
+            
+            elements.pendingTrend.innerHTML = `
+                <i class="fas fa-arrow-${pendingChange >= 0 ? 'down' : 'up'}"></i>
+                <span>${pendingChange <= 0 ? 'انخفاض' : 'زيادة'} ${Math.abs(pendingChange)}% هذا الشهر</span>
+            `;
+            elements.pendingTrend.className = `card-trend ${pendingChange <= 0 ? 'trend-up' : 'trend-down'}`;
+            
+            elements.governorateTrend.innerHTML = `
+                <i class="fas fa-arrow-${governorateChange >= 0 ? 'up' : 'down'}"></i>
+                <span>${governorateChange >= 0 ? 'زيادة' : 'انخفاض'} ${Math.abs(governorateChange)} محافظة جديدة</span>
+            `;
+            elements.governorateTrend.className = `card-trend ${governorateChange >= 0 ? 'trend-up' : 'trend-down'}`;
+        }
+        
+        function updateTable() {
+            const startIndex = (appState.currentPage - 1) * appState.pageSize;
+            const endIndex = startIndex + appState.pageSize;
+            const pageData = appState.filteredCustomers.slice(startIndex, endIndex);
+            
+            // تحديث الرؤوس بناءً على الأعمدة المرئية
+            updateTableHeaders();
+            
+            if (pageData.length === 0) {
+                elements.customersTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="${Object.values(appState.visibleColumns).filter(v => v).length}" class="empty-state">
+                            <div class="empty-state-icon">
+                                <i class="fas fa-inbox"></i>
+                            </div>
+                            <h3 class="empty-state-title">لا توجد بيانات</h3>
+                            <p class="empty-state-text">لم يتم العثور على عملاء مطابقين لمعايير البحث.</p>
+                            <button class="btn btn-primary" onclick="clearFilters()">
+                                <i class="fas fa-times"></i>
+                                مسح جميع الفلاتر
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            let tableHTML = '';
+            
+            pageData.forEach((customer, index) => {
+                const rowNumber = startIndex + index + 1;
+                const lastUpdate = customer.update_3_date || customer.update_2_date || customer.update_1_date || customer.updated_at;
+                const lastUpdateFormatted = lastUpdate ? formatDate(lastUpdate) : '--';
+                
+                let rowHTML = '<tr>';
+                
+                // ID
+                if (appState.visibleColumns.id) {
+                    rowHTML += `<td>${rowNumber}</td>`;
+                }
+                
+                // Customer Code
+                if (appState.visibleColumns.customer_code) {
+                    rowHTML += `
+                        <td>
+                            <span class="customer-code">${customer.customer_code || '--'}</span>
+                        </td>
+                    `;
+                }
+                
+                // Customer Name
+                if (appState.visibleColumns.customer_name) {
+                    rowHTML += `
+                        <td>
+                            <span class="customer-name">${customer.customer_name || '--'}</span>
+                            ${customer.address ? `<br><small style="color: var(--gray-color);">${customer.address}</small>` : ''}
+                        </td>
+                    `;
+                }
+                
+                // Phone 1
+                if (appState.visibleColumns.phone_1) {
+                    rowHTML += `
+                        <td>
+                            <span class="phone-number">${customer.phone_1 || '--'}</span>
+                        </td>
+                    `;
+                }
+                
+                // Phone 2
+                if (appState.visibleColumns.phone_2) {
+                    rowHTML += `
+                        <td>
+                            ${customer.phone_2 ? `<span class="phone-number">${customer.phone_2}</span>` : '--'}
+                        </td>
+                    `;
+                }
+                
+                // Governorate
+                if (appState.visibleColumns.governorate) {
+                    rowHTML += `
+                        <td>
+                            ${customer.governorate ? `<span class="governorate-badge">${customer.governorate}</span>` : '--'}
+                        </td>
+                    `;
+                }
+                
+                // Update 1
+                if (appState.visibleColumns.update_1) {
+                    rowHTML += `
+                        <td>
+                            ${customer.update_1 ? `
+                                <div class="update-dropdown" id="update1-${customer.id}">
+                                    <span class="status-badge ${getStatusClass(customer.update_1)}" onclick="toggleUpdateDropdown('update1-${customer.id}')">
+                                        ${customer.update_1}
+                                    </span>
+                                    <div class="update-dropdown-menu">
+                                        ${appState.statuses.map(status => `
+                                            <div class="update-option" onclick="updateCustomerStatus(${customer.id}, 'update_1', '${status}')">
+                                                ${status}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : `
+                                <div class="update-dropdown" id="update1-${customer.id}">
+                                    <span class="status-badge status-pending" onclick="toggleUpdateDropdown('update1-${customer.id}')">
+                                        تحديث
+                                    </span>
+                                    <div class="update-dropdown-menu">
+                                        ${appState.statuses.map(status => `
+                                            <div class="update-option" onclick="updateCustomerStatus(${customer.id}, 'update_1', '${status}')">
+                                                ${status}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `}
+                            ${customer.update_1_date ? `<br><small style="color: var(--gray-color);">${formatDate(customer.update_1_date)}</small>` : ''}
+                        </td>
+                    `;
+                }
+                
+                // Update 2
+                if (appState.visibleColumns.update_2) {
+                    rowHTML += `
+                        <td>
+                            ${customer.update_2 ? `
+                                <div class="update-dropdown" id="update2-${customer.id}">
+                                    <span class="status-badge ${getStatusClass(customer.update_2)}" onclick="toggleUpdateDropdown('update2-${customer.id}')">
+                                        ${customer.update_2}
+                                    </span>
+                                    <div class="update-dropdown-menu">
+                                        ${appState.statuses.map(status => `
+                                            <div class="update-option" onclick="updateCustomerStatus(${customer.id}, 'update_2', '${status}')">
+                                                ${status}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : `
+                                <div class="update-dropdown" id="update2-${customer.id}">
+                                    <span class="status-badge status-pending" onclick="toggleUpdateDropdown('update2-${customer.id}')">
+                                        تحديث
+                                    </span>
+                                    <div class="update-dropdown-menu">
+                                        ${appState.statuses.map(status => `
+                                            <div class="update-option" onclick="updateCustomerStatus(${customer.id}, 'update_2', '${status}')">
+                                                ${status}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `}
+                            ${customer.update_2_date ? `<br><small style="color: var(--gray-color);">${formatDate(customer.update_2_date)}</small>` : ''}
+                        </td>
+                    `;
+                }
+                
+                // Update 3
+                if (appState.visibleColumns.update_3) {
+                    rowHTML += `
+                        <td>
+                            ${customer.update_3 ? `
+                                <div class="update-dropdown" id="update3-${customer.id}">
+                                    <span class="status-badge ${getStatusClass(customer.update_3)}" onclick="toggleUpdateDropdown('update3-${customer.id}')">
+                                        ${customer.update_3}
+                                    </span>
+                                    <div class="update-dropdown-menu">
+                                        ${appState.statuses.map(status => `
+                                            <div class="update-option" onclick="updateCustomerStatus(${customer.id}, 'update_3', '${status}')">
+                                                ${status}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : `
+                                <div class="update-dropdown" id="update3-${customer.id}">
+                                    <span class="status-badge status-pending" onclick="toggleUpdateDropdown('update3-${customer.id}')">
+                                        تحديث
+                                    </span>
+                                    <div class="update-dropdown-menu">
+                                        ${appState.statuses.map(status => `
+                                            <div class="update-option" onclick="updateCustomerStatus(${customer.id}, 'update_3', '${status}')">
+                                                ${status}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `}
+                            ${customer.update_3_date ? `<br><small style="color: var(--gray-color);">${formatDate(customer.update_3_date)}</small>` : ''}
+                        </td>
+                    `;
+                }
+                
+                // Sales Person
+                if (appState.visibleColumns.sales_person) {
+                    rowHTML += `
+                        <td>
+                            ${customer.sales_person ? `<span class="sales-badge">${customer.sales_person}</span>` : '--'}
+                        </td>
+                    `;
+                }
+                
+                // Last Update
+                if (appState.visibleColumns.updated_at) {
+                    rowHTML += `
+                        <td>
+                            <small style="color: var(--gray-color);">${lastUpdateFormatted}</small>
+                        </td>
+                    `;
+                }
+                
+                // Actions
+                if (appState.visibleColumns.actions) {
+                    rowHTML += `
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn view" onclick="viewCustomer(${customer.id})" title="عرض التفاصيل">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn edit" onclick="openCustomerModal(${customer.id})" title="تعديل">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn delete" onclick="deleteCustomer(${customer.id})" title="حذف">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                }
+                
+                rowHTML += '</tr>';
+                tableHTML += rowHTML;
+            });
+            
+            elements.customersTableBody.innerHTML = tableHTML;
+            
+            // تحديث معلومات الترقيم
+            const total = appState.filteredCustomers.length;
+            const start = startIndex + 1;
+            const end = Math.min(endIndex, total);
+            
+            elements.paginationInfo.textContent = `عرض ${start}-${end} من ${total} سجل`;
+            elements.pageInfo.textContent = `الصفحة ${appState.currentPage} من ${appState.totalPages}`;
+        }
+        
+        function updateTableHeaders() {
+            const headers = {
+                id: '#',
+                customer_code: 'كود العميل',
+                customer_name: 'الاسم',
+                phone_1: 'الرقم',
+                phone_2: 'رقم آخر',
+                governorate: 'المحافظة',
+                update_1: 'Update 1',
+                update_2: 'Update 2',
+                update_3: 'Update 3',
+                sales_person: 'السيلز',
+                updated_at: 'آخر تحديث',
+                actions: 'الإجراءات'
+            };
+            
+            let headerHTML = '<tr>';
+            
+            appState.columnOrder.forEach(column => {
+                if (appState.visibleColumns[column]) {
+                    headerHTML += `<th>${headers[column]}</th>`;
+                }
+            });
+            
+            headerHTML += '</tr>';
+            elements.tableHeaders.innerHTML = headerHTML;
+        }
+        
+        function updateColumnDropdown() {
+            const columns = {
+                id: '#',
+                customer_code: 'كود العميل',
+                customer_name: 'الاسم',
+                phone_1: 'الرقم',
+                phone_2: 'رقم آخر',
+                governorate: 'المحافظة',
+                update_1: 'Update 1',
+                update_2: 'Update 2',
+                update_3: 'Update 3',
+                sales_person: 'السيلز',
+                updated_at: 'آخر تحديث',
+                actions: 'الإجراءات'
+            };
+            
+            let dropdownHTML = '';
+            
+            Object.entries(columns).forEach(([key, label]) => {
+                dropdownHTML += `
+                    <label class="column-option">
+                        <input type="checkbox" class="column-checkbox" 
+                               ${appState.visibleColumns[key] ? 'checked' : ''}
+                               onchange="toggleColumnVisibility('${key}', this.checked)">
+                        ${label}
+                    </label>
+                `;
+            });
+            
+            elements.columnsDropdown.innerHTML = dropdownHTML;
+        }
+        
+        function toggleColumnVisibility(column, isVisible) {
+            appState.visibleColumns[column] = isVisible;
+            updateTable();
+        }
+        
+        function updatePagination() {
+            appState.totalPages = Math.ceil(appState.filteredCustomers.length / appState.pageSize);
+            
+            let paginationHTML = '';
+            
+            // زر الصفحة السابقة
+            paginationHTML += `
+                <button class="pagination-btn" ${appState.currentPage === 1 ? 'disabled' : ''} onclick="changePage(${appState.currentPage - 1})">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            `;
+            
+            // أزرار الصفحات
+            const maxVisiblePages = 5;
+            let startPage = Math.max(1, appState.currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(appState.totalPages, startPage + maxVisiblePages - 1);
+            
+            if (endPage - startPage + 1 < maxVisiblePages) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                paginationHTML += `
+                    <button class="pagination-btn ${i === appState.currentPage ? 'active' : ''}" onclick="changePage(${i})">
+                        ${i}
+                    </button>
+                `;
+            }
+            
+            // زر الصفحة التالية
+            paginationHTML += `
+                <button class="pagination-btn" ${appState.currentPage === appState.totalPages ? 'disabled' : ''} onclick="changePage(${appState.currentPage + 1})">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            `;
+            
+            elements.paginationButtons.innerHTML = paginationHTML;
+        }
+        
+        function updateQuickFilters() {
+            const statusCounts = {};
+            appState.statuses.forEach(status => {
+                statusCounts[status] = appState.customers.filter(c => 
+                    c.update_1 === status || c.update_2 === status || c.update_3 === status
+                ).length;
+            });
+            
+            let quickFiltersHTML = '';
+            
+            Object.entries(statusCounts).forEach(([status, count]) => {
+                if (count > 0) {
+                    const isActive = appState.filters.status === status;
+                    quickFiltersHTML += `
+                        <button class="quick-action-btn ${isActive ? 'active' : ''}" onclick="applyQuickFilter('status', '${status}')">
+                            ${status} (${count})
+                        </button>
+                    `;
+                }
+            });
+            
+            // فلتر المحافظات الأكثر شيوعاً
+            const governorateCounts = {};
+            appState.governorates.forEach(gov => {
+                governorateCounts[gov] = appState.customers.filter(c => c.governorate === gov).length;
+            });
+            
+            const topGovernorates = Object.entries(governorateCounts)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3);
+            
+            topGovernorates.forEach(([gov, count]) => {
+                const isActive = appState.filters.governorate === gov;
+                quickFiltersHTML += `
+                    <button class="quick-action-btn ${isActive ? 'active' : ''}" onclick="applyQuickFilter('governorate', '${gov}')">
+                        ${gov} (${count})
+                    </button>
+                `;
+            });
+            
+            elements.quickFilters.innerHTML = quickFiltersHTML;
+        }
+        
+        // ===== إدارة الفلاتر =====
+        function applyQuickFilter(type, value) {
+            if (type === 'status') {
+                elements.filterStatus.value = value;
+                appState.filters.status = value;
+            } else if (type === 'governorate') {
+                elements.filterGovernorate.value = value;
+                appState.filters.governorate = value;
+            }
+            
+            applyFilters();
+        }
+        
+        function applyFilters() {
+            appState.filters = {
+                search: elements.searchInput.value.trim().toLowerCase(),
+                status: elements.filterStatus.value,
+                governorate: elements.filterGovernorate.value,
+                update1: elements.filterUpdate1.value,
+                update2: elements.filterUpdate2.value,
+                update3: elements.filterUpdate3.value,
+                sales: elements.filterSales.value,
+                dateFrom: elements.filterDateFrom.value,
+                dateTo: elements.filterDateTo.value
+            };
+            
+            filterCustomers();
+        }
+        
+        function filterCustomers() {
+            appState.filteredCustomers = appState.customers.filter(customer => {
+                // فلتر البحث (يبحث في جميع الحقول)
+                if (appState.filters.search) {
+                    const searchTerm = appState.filters.search;
+                    const searchableFields = [
+                        customer.customer_code,
+                        customer.customer_name,
+                        customer.phone_1,
+                        customer.phone_2,
+                        customer.address,
+                        customer.governorate,
+                        customer.sales_person,
+                        customer.notes,
+                        customer.update_1,
+                        customer.update_2,
+                        customer.update_3
+                    ];
+                    
+                    const matchesSearch = searchableFields.some(field => 
+                        field && field.toLowerCase().includes(searchTerm)
+                    );
+                    
+                    if (!matchesSearch) return false;
+                }
+                
+                // فلتر الحالة العامة
+                if (appState.filters.status) {
+                    const hasStatus = 
+                        customer.update_1 === appState.filters.status ||
+                        customer.update_2 === appState.filters.status ||
+                        customer.update_3 === appState.filters.status;
+                    
+                    if (!hasStatus) return false;
+                }
+                
+                // فلتر المحافظة
+                if (appState.filters.governorate && customer.governorate !== appState.filters.governorate) {
+                    return false;
+                }
+                
+                // فلتر Update 1
+                if (appState.filters.update1 && customer.update_1 !== appState.filters.update1) {
+                    return false;
+                }
+                
+                // فلتر Update 2
+                if (appState.filters.update2 && customer.update_2 !== appState.filters.update2) {
+                    return false;
+                }
+                
+                // فلتر Update 3
+                if (appState.filters.update3 && customer.update_3 !== appState.filters.update3) {
+                    return false;
+                }
+                
+                // فلتر السيلز
+                if (appState.filters.sales && customer.sales_person !== appState.filters.sales) {
+                    return false;
+                }
+                
+                // فلتر التاريخ
+                if (appState.filters.dateFrom) {
+                    const customerDate = new Date(customer.created_at);
+                    const filterDate = new Date(appState.filters.dateFrom);
+                    
+                    if (customerDate < filterDate) return false;
+                }
+                
+                if (appState.filters.dateTo) {
+                    const customerDate = new Date(customer.created_at);
+                    const filterDate = new Date(appState.filters.dateTo);
+                    
+                    if (customerDate > filterDate) return false;
+                }
+                
+                return true;
+            });
+            
+            appState.currentPage = 1;
+            updateTable();
+            updatePagination();
+            updateQuickFilters();
+        }
+        
+        function clearFilters() {
+            elements.searchInput.value = '';
+            elements.filterStatus.value = '';
+            elements.filterGovernorate.value = '';
+            elements.filterUpdate1.value = '';
+            elements.filterUpdate2.value = '';
+            elements.filterUpdate3.value = '';
+            elements.filterSales.value = '';
+            elements.filterDateFrom.value = '';
+            elements.filterDateTo.value = '';
+            
+            appState.filters = {
+                search: '',
+                status: '',
+                governorate: '',
+                update1: '',
+                update2: '',
+                update3: '',
+                sales: '',
+                dateFrom: '',
+                dateTo: ''
+            };
+            
+            appState.filteredCustomers = [...appState.customers];
+            appState.currentPage = 1;
+            
+            updateTable();
+            updatePagination();
+            updateQuickFilters();
+            
+            showStatusMessage('تم مسح جميع الفلاتر', 'success');
+        }
+        
+        function toggleFilterSection() {
+            elements.filterSection.classList.toggle('active');
+        }
+        
+        // ===== إدارة العميل =====
+        async function updateCustomerStatus(id, field, status) {
+            const today = new Date().toISOString().split('T')[0];
+            const updateData = {
+                [field]: status,
+                [`${field}_date`]: today,
+                updated_at: new Date().toISOString()
+            };
+            
+            showLoading('جاري تحديث الحالة...');
+            
+            try {
+                const response = await fetch(
+                    `${SUPABASE_CONFIG.URL}/rest/v1/master_data?id=eq.${id}`,
+                    {
+                        method: 'PATCH',
+                        headers: {
+                            'apikey': SUPABASE_CONFIG.KEY,
+                            'Authorization': `Bearer ${SUPABASE_CONFIG.KEY}`,
+                            'Content-Type': 'application/json',
+                            'Prefer': 'return=representation'
+                        },
+                        body: JSON.stringify(updateData)
+                    }
+                );
+                
+                if (!response.ok) {
+                    throw new Error(`خطأ ${response.status}: ${response.statusText}`);
+                }
+                
+                // تحديث البيانات المحلية
+                const customerIndex = appState.customers.findIndex(c => c.id === id);
+                if (customerIndex !== -1) {
+                    appState.customers[customerIndex][field] = status;
+                    appState.customers[customerIndex][`${field}_date`] = today;
+                    appState.customers[customerIndex].updated_at = updateData.updated_at;
+                }
+                
+                // تحديث الجدول
+                updateTable();
+                updateDashboard();
+                updateDashboardTrends();
+                
+                // إغلاق القائمة المنسدلة
+                const dropdownId = `${field.replace('_', '')}-${id}`;
+                const dropdown = document.getElementById(dropdownId);
+                if (dropdown) {
+                    dropdown.classList.remove('active');
+                }
+                
+                showStatusMessage('تم تحديث الحالة بنجاح', 'success');
+                
+            } catch (error) {
+                console.error('Error updating status:', error);
+                showStatusMessage('فشل في تحديث الحالة: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        async function saveCustomer() {
+            // التحقق من صحة البيانات
+            if (!elements.customerCode.value.trim() || !elements.customerName.value.trim() || !elements.phone1.value.trim()) {
+                showStatusMessage('يرجى ملء الحقول الإلزامية (الكود، الاسم، الرقم)', 'error');
+                return;
+            }
+            
+            const customerData = {
+                customer_code: elements.customerCode.value.trim(),
+                customer_name: elements.customerName.value.trim(),
+                phone_1: elements.phone1.value.trim(),
+                phone_2: elements.phone2.value.trim(),
+                address: elements.address.value.trim(),
+                governorate: elements.governorate.value,
+                sales_person: elements.salesPerson.value.trim(),
+                notes: elements.notes.value.trim(),
+                updated_at: new Date().toISOString()
+            };
+            
+            // تحديث التواريخ تلقائياً عند تغيير الحالة
+            const today = new Date().toISOString().split('T')[0];
+            
+            if (elements.update1Status.value && elements.update1Status.value !== '') {
+                customerData.update_1 = elements.update1Status.value;
+                customerData.update_1_date = today;
+            }
+            
+            if (elements.update2Status.value && elements.update2Status.value !== '') {
+                customerData.update_2 = elements.update2Status.value;
+                customerData.update_2_date = today;
+            }
+            
+            if (elements.update3Status.value && elements.update3Status.value !== '') {
+                customerData.update_3 = elements.update3Status.value;
+                customerData.update_3_date = today;
+            }
+            
+            const customerId = elements.customerId.value;
+            const isEdit = !!customerId;
+            
+            showLoading(isEdit ? 'جاري تحديث بيانات العميل...' : 'جاري إضافة العميل الجديد...');
+            
+            try {
+                let response;
+                
+                if (isEdit) {
+                    // تحديث عميل موجود
+                    response = await fetch(
+                        `${SUPABASE_CONFIG.URL}/rest/v1/master_data?id=eq.${customerId}`,
+                        {
+                            method: 'PATCH',
+                            headers: {
+                                'apikey': SUPABASE_CONFIG.KEY,
+                                'Authorization': `Bearer ${SUPABASE_CONFIG.KEY}`,
+                                'Content-Type': 'application/json',
+                                'Prefer': 'return=representation'
+                            },
+                            body: JSON.stringify(customerData)
+                        }
+                    );
+                } else {
+                    // إضافة عميل جديد
+                    customerData.created_at = new Date().toISOString();
+                    
+                    response = await fetch(
+                        `${SUPABASE_CONFIG.URL}/rest/v1/master_data`,
+                        {
+                            method: 'POST',
+                            headers: {
+                                'apikey': SUPABASE_CONFIG.KEY,
+                                'Authorization': `Bearer ${SUPABASE_CONFIG.KEY}`,
+                                'Content-Type': 'application/json',
+                                'Prefer': 'return=representation'
+                            },
+                            body: JSON.stringify(customerData)
+                        }
+                    );
+                }
+                
+                if (!response.ok) {
+                    throw new Error(`خطأ ${response.status}: ${response.statusText}`);
+                }
+                
+                // إعادة تحميل البيانات
+                await loadAllData();
+                closeModal();
+                
+                showStatusMessage(
+                    isEdit ? 'تم تحديث بيانات العميل بنجاح' : 'تم إضافة العميل الجديد بنجاح',
+                    'success'
+                );
+                
+            } catch (error) {
+                console.error('Error saving customer:', error);
+                showStatusMessage('فشل في حفظ البيانات: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        async function deleteCustomer(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا العميل؟ لا يمكن التراجع عن هذا الإجراء.')) {
+                return;
+            }
+            
+            showLoading('جاري حذف العميل...');
+            
+            try {
+                const response = await fetch(
+                    `${SUPABASE_CONFIG.URL}/rest/v1/master_data?id=eq.${id}`,
+                    {
+                        method: 'DELETE',
+                        headers: {
+                            'apikey': SUPABASE_CONFIG.KEY,
+                            'Authorization': `Bearer ${SUPABASE_CONFIG.KEY}`,
+                            'Content-Type': 'application/json'
+                        }
+                    }
+                );
+                
+                if (!response.ok) {
+                    throw new Error(`خطأ ${response.status}: ${response.statusText}`);
+                }
+                
+                // إعادة تحميل البيانات
+                await loadAllData();
+                
+                showStatusMessage('تم حذف العميل بنجاح', 'success');
+                
+            } catch (error) {
+                console.error('Error deleting customer:', error);
+                showStatusMessage('فشل في حذف العميل: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        function viewCustomer(id) {
+            const customer = appState.customers.find(c => c.id === id);
+            if (!customer) return;
+            
+            const viewHTML = `
+                <div class="customer-view-card">
+                    <div class="customer-view-header">
+                        <div class="customer-view-code">${customer.customer_code || '--'}</div>
+                        <div class="customer-view-name">${customer.customer_name || '--'}</div>
+                    </div>
+                    
+                    <div class="customer-view-grid">
+                        <div class="customer-view-group">
+                            <div class="customer-view-label">الرقم الرئيسي</div>
+                            <div class="customer-view-value">${customer.phone_1 || '--'}</div>
+                        </div>
+                        
+                        <div class="customer-view-group">
+                            <div class="customer-view-label">رقم آخر</div>
+                            <div class="customer-view-value">${customer.phone_2 || '--'}</div>
+                        </div>
+                        
+                        <div class="customer-view-group">
+                            <div class="customer-view-label">المحافظة</div>
+                            <div class="customer-view-value">${customer.governorate || '--'}</div>
+                        </div>
+                        
+                        <div class="customer-view-group">
+                            <div class="customer-view-label">العنوان</div>
+                            <div class="customer-view-value">${customer.address || '--'}</div>
+                        </div>
+                        
+                        <div class="customer-view-group">
+                            <div class="customer-view-label">السيلز</div>
+                            <div class="customer-view-value">${customer.sales_person || '--'}</div>
+                        </div>
+                        
+                        <div class="customer-view-group">
+                            <div class="customer-view-label">تاريخ الإنشاء</div>
+                            <div class="customer-view-value">${formatDate(customer.created_at)}</div>
+                        </div>
+                        
+                        <div class="customer-view-group">
+                            <div class="customer-view-label">آخر تحديث</div>
+                            <div class="customer-view-value">${formatDate(customer.updated_at)}</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <h4 style="color: var(--primary-color); margin-bottom: 15px;">التحديثات</h4>
+                        <div class="customer-view-grid">
+                            <div class="customer-view-group">
+                                <div class="customer-view-label">Update 1</div>
+                                <div class="customer-view-value">
+                                    ${customer.update_1 || '--'}
+                                    ${customer.update_1_date ? `<br><small>${formatDate(customer.update_1_date)}</small>` : ''}
+                                </div>
+                            </div>
+                            
+                            <div class="customer-view-group">
+                                <div class="customer-view-label">Update 2</div>
+                                <div class="customer-view-value">
+                                    ${customer.update_2 || '--'}
+                                    ${customer.update_2_date ? `<br><small>${formatDate(customer.update_2_date)}</small>` : ''}
+                                </div>
+                            </div>
+                            
+                            <div class="customer-view-group">
+                                <div class="customer-view-label">Update 3</div>
+                                <div class="customer-view-value">
+                                    ${customer.update_3 || '--'}
+                                    ${customer.update_3_date ? `<br><small>${formatDate(customer.update_3_date)}</small>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    ${customer.notes ? `
+                        <div style="margin-top: 20px;">
+                            <h4 style="color: var(--primary-color); margin-bottom: 15px;">ملاحظات</h4>
+                            <div class="customer-view-value" style="white-space: pre-wrap;">${customer.notes}</div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            elements.customerViewContent.innerHTML = viewHTML;
+            elements.editCustomerBtn.setAttribute('data-customer-id', id);
+            elements.viewModal.classList.add('active');
+        }
+        
+        function closeViewModal() {
+            elements.viewModal.classList.remove('active');
+        }
+        
+        function openCustomerModal(id = null) {
+            elements.customerForm.reset();
+            
+            // تعيين التاريخ الحالي لحقول التاريخ (للقراءة فقط)
+            const today = new Date().toISOString().split('T')[0];
+            elements.update1Date.value = today;
+            elements.update2Date.value = today;
+            elements.update3Date.value = today;
+            
+            if (id) {
+                // وضع التعديل
+                const customer = appState.customers.find(c => c.id === id);
+                if (!customer) return;
+                
+                elements.modalTitle.textContent = 'تعديل بيانات العميل';
+                elements.customerId.value = customer.id;
+                elements.customerCode.value = customer.customer_code || '';
+                elements.customerName.value = customer.customer_name || '';
+                elements.phone1.value = customer.phone_1 || '';
+                elements.phone2.value = customer.phone_2 || '';
+                elements.address.value = customer.address || '';
+                elements.governorate.value = customer.governorate || '';
+                elements.salesPerson.value = customer.sales_person || '';
+                elements.update1Status.value = customer.update_1 || '';
+                elements.update1Date.value = customer.update_1_date || today;
+                elements.update2Status.value = customer.update_2 || '';
+                elements.update2Date.value = customer.update_2_date || today;
+                elements.update3Status.value = customer.update_3 || '';
+                elements.update3Date.value = customer.update_3_date || today;
+                elements.notes.value = customer.notes || '';
+            } else {
+                // وضع الإضافة
+                elements.modalTitle.textContent = 'إضافة عميل جديد';
+                elements.customerId.value = '';
+            }
+            
+            elements.customerModal.classList.add('active');
+        }
+        
+        function closeModal() {
+            elements.customerModal.classList.remove('active');
+        }
+        
+        // ===== التصدير =====
+        function toggleExportMenu() {
+            elements.exportMenu.classList.toggle('active');
+        }
+        
+        function toggleColumnsMenu() {
+            elements.columnsMenu.classList.toggle('active');
+        }
+        
+        function exportToCSV() {
+            if (appState.filteredCustomers.length === 0) {
+                showStatusMessage('لا توجد بيانات للتصدير', 'warning');
+                return;
+            }
+            
+            const headers = [
+                'كود العميل', 'الاسم', 'الرقم الرئيسي', 'رقم آخر', 'العنوان', 'المحافظة',
+                'Update 1', 'تاريخ Update 1', 'Update 2', 'تاريخ Update 2', 
+                'Update 3', 'تاريخ Update 3', 'السيلز', 'ملاحظات', 'تاريخ الإنشاء', 'آخر تحديث'
+            ];
+            
+            const csvRows = [
+                headers.join(','),
+                ...appState.filteredCustomers.map(customer => [
+                    customer.customer_code,
+                    customer.customer_name,
+                    customer.phone_1,
+                    customer.phone_2,
+                    customer.address,
+                    customer.governorate,
+                    customer.update_1,
+                    customer.update_1_date,
+                    customer.update_2,
+                    customer.update_2_date,
+                    customer.update_3,
+                    customer.update_3_date,
+                    customer.sales_person,
+                    customer.notes,
+                    customer.created_at,
+                    customer.updated_at
+                ].map(cell => `"${(cell || '').toString().replace(/"/g, '""')}"`).join(','))
+            ];
+            
+            const csvString = csvRows.join('\n');
+            const blob = new Blob(['\ufeff' + csvString], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            
+            const timestamp = new Date().toISOString().slice(0, 10);
+            link.href = url;
+            link.download = `customers_${timestamp}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            elements.exportMenu.classList.remove('active');
+            showStatusMessage(`تم تصدير ${appState.filteredCustomers.length} سجل كـ CSV`, 'success');
+        }
+        
+        function exportToExcel() {
+            if (appState.filteredCustomers.length === 0) {
+                showStatusMessage('لا توجد بيانات للتصدير', 'warning');
+                return;
+            }
+            
+            try {
+                const headers = [
+                    ['كود العميل', 'الاسم', 'الرقم الرئيسي', 'رقم آخر', 'العنوان', 'المحافظة',
+                     'Update 1', 'تاريخ Update 1', 'Update 2', 'تاريخ Update 2', 
+                     'Update 3', 'تاريخ Update 3', 'السيلز', 'ملاحظات', 'تاريخ الإنشاء', 'آخر تحديث']
+                ];
+                
+                const data = appState.filteredCustomers.map(customer => [
+                    customer.customer_code,
+                    customer.customer_name,
+                    customer.phone_1,
+                    customer.phone_2,
+                    customer.address,
+                    customer.governorate,
+                    customer.update_1,
+                    customer.update_1_date,
+                    customer.update_2,
+                    customer.update_2_date,
+                    customer.update_3,
+                    customer.update_3_date,
+                    customer.sales_person,
+                    customer.notes,
+                    customer.created_at,
+                    customer.updated_at
+                ]);
+                
+                const ws = XLSX.utils.aoa_to_sheet([...headers, ...data]);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'العملاء');
+                
+                const timestamp = new Date().toISOString().slice(0, 10);
+                XLSX.writeFile(wb, `customers_${timestamp}.xlsx`);
+                
+                elements.exportMenu.classList.remove('active');
+                showStatusMessage(`تم تصدير ${appState.filteredCustomers.length} سجل كـ Excel`, 'success');
+            } catch (error) {
+                showStatusMessage('خطأ في تصدير ملف Excel: ' + error.message, 'error');
+            }
+        }
+        
+        function exportToPDF() {
+            if (appState.filteredCustomers.length === 0) {
+                showStatusMessage('لا توجد بيانات للتصدير', 'warning');
+                return;
+            }
+            
+            showLoading('جاري إنشاء ملف PDF...');
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // إضافة عنوان
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(16);
+                doc.text('قائمة العملاء', 105, 15, { align: 'center' });
+                
+                doc.setFontSize(10);
+                doc.text(`تاريخ التصدير: ${new Date().toLocaleDateString('ar-EG')}`, 105, 22, { align: 'center' });
+                doc.text(`عدد السجلات: ${appState.filteredCustomers.length}`, 105, 28, { align: 'center' });
+                
+                // تحضير البيانات للجدول
+                const headers = [
+                    'كود العميل',
+                    'الاسم',
+                    'الرقم',
+                    'المحافظة',
+                    'Update 1',
+                    'Update 2',
+                    'Update 3',
+                    'السيلز'
+                ];
+                
+                const data = appState.filteredCustomers.map(customer => [
+                    customer.customer_code || '',
+                    customer.customer_name || '',
+                    customer.phone_1 || '',
+                    customer.governorate || '',
+                    customer.update_1 || '',
+                    customer.update_2 || '',
+                    customer.update_3 || '',
+                    customer.sales_person || ''
+                ]);
+                
+                // إضافة الجدول
+                doc.autoTable({
+                    head: [headers],
+                    body: data,
+                    startY: 35,
+                    styles: { font: 'helvetica', fontSize: 8, halign: 'right' },
+                    headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold' },
+                    alternateRowStyles: { fillColor: [240, 240, 240] },
+                    margin: { right: 10, left: 10 }
+                });
+                
+                const timestamp = new Date().toISOString().slice(0, 10);
+                doc.save(`customers_${timestamp}.pdf`);
+                
+                elements.exportMenu.classList.remove('active');
+                hideLoading();
+                showStatusMessage(`تم تصدير ${appState.filteredCustomers.length} سجل كـ PDF`, 'success');
+            } catch (error) {
+                hideLoading();
+                showStatusMessage('خطأ في إنشاء ملف PDF: ' + error.message, 'error');
+            }
+        }
+        
+        function printTableAsPDF() {
+            exportToPDF();
+        }
+        
+        // ===== دوال مساعدة =====
+        function getStatusClass(status) {
+            if (!status) return '';
+            if (status.includes('مهتم')) return 'status-active';
+            if (status.includes('غير')) return 'status-inactive';
+            if (status.includes('مراجعة') || status.includes('معلق')) return 'status-pending';
+            if (status.includes('مكتمل')) return 'status-completed';
+            return 'status-pending';
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return '--';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('ar-EG', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+            } catch (e) {
+                return dateString;
+            }
+        }
+        
+        function updateCurrentTime() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('ar-EG');
+            const timeStr = now.toLocaleTimeString('ar-EG', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: true 
+            });
+            elements.lastUpdateTime.textContent = `${dateStr} ${timeStr}`;
+        }
+        
+        function setCurrentDateForUpdateFields() {
+            const today = new Date().toISOString().split('T')[0];
+            elements.update1Date.value = today;
+            elements.update2Date.value = today;
+            elements.update3Date.value = today;
+        }
+        
+        function updateSelectOptions(selectElement, options, defaultLabel = 'اختر') {
+            const currentValue = selectElement.value;
+            selectElement.innerHTML = `<option value="">${defaultLabel}</option>`;
+            
+            options.forEach(option => {
+                const optionElement = document.createElement('option');
+                optionElement.value = option;
+                optionElement.textContent = option;
+                selectElement.appendChild(optionElement);
+            });
+            
+            // استعادة القيمة السابقة إن وجدت
+            if (currentValue && options.includes(currentValue)) {
+                selectElement.value = currentValue;
+            }
+        }
+        
+        function toggleUpdateDropdown(id) {
+            const dropdown = document.getElementById(id);
+            if (dropdown) {
+                dropdown.classList.toggle('active');
+                
+                // إغلاق القوائم الأخرى
+                document.querySelectorAll('.update-dropdown').forEach(d => {
+                    if (d.id !== id && d.classList.contains('active')) {
+                        d.classList.remove('active');
+                    }
+                });
+            }
+        }
+        
+        function showLoading(message = 'جاري التحميل...') {
+            elements.loadingText.textContent = message;
+            elements.loadingOverlay.classList.add('active');
+        }
+        
+        function hideLoading() {
+            elements.loadingOverlay.classList.remove('active');
+        }
+        
+        function showStatusMessage(message, type = 'success') {
+            elements.statusMessageText.textContent = message;
+            elements.statusMessage.className = `status-message show status-${type}`;
+            
+            setTimeout(() => {
+                hideStatusMessage();
+            }, 5000);
+        }
+        
+        function hideStatusMessage() {
+            elements.statusMessage.classList.remove('show');
+        }
+        
+        function handleSearch() {
+            applyFilters();
+        }
+        
+        function handlePageSizeChange() {
+            appState.pageSize = parseInt(elements.pageSizeSelect.value);
+            appState.currentPage = 1;
+            updateTable();
+            updatePagination();
+        }
+        
+        function changePage(page) {
+            appState.currentPage = page;
+            updateTable();
+            updatePagination();
+        }
+        
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+        
+        // ===== بيانات تجريبية =====
+        function getSampleData() {
+            return [
+                {
+                    id: 1,
+                    customer_code: "CUST001",
+                    customer_name: "أحمد محمد",
+                    phone_1: "01001234567",
+                    phone_2: "01112345678",
+                    address: "شارع النصر، مدينة نصر",
+                    governorate: "القاهرة",
+                    update_1: "مهتم",
+                    update_1_date: new Date().toISOString().split('T')[0],
+                    update_2: "مكتمل",
+                    update_2_date: new Date().toISOString().split('T')[0],
+                    update_3: "مهتم",
+                    update_3_date: new Date().toISOString().split('T')[0],
+                    sales_person: "محمد السيد",
+                    notes: "عميل ممتاز",
+                    created_at: "2024-01-10T10:30:00Z",
+                    updated_at: new Date().toISOString()
+                },
+                {
+                    id: 2,
+                    customer_code: "CUST002",
+                    customer_name: "سارة علي",
+                    phone_1: "01009876543",
+                    phone_2: "",
+                    address: "حي المقطم",
+                    governorate: "الجيزة",
+                    update_1: "قيد المراجعة",
+                    update_1_date: new Date().toISOString().split('T')[0],
+                    update_2: "مهتم",
+                    update_2_date: new Date().toISOString().split('T')[0],
+                    update_3: "",
+                    update_3_date: "",
+                    sales_person: "أحمد فتحي",
+                    notes: "تحديث رقم الهاتف",
+                    created_at: "2024-02-01T09:15:00Z",
+                    updated_at: new Date().toISOString()
+                },
+                {
+                    id: 3,
+                    customer_code: "CUST003",
+                    customer_name: "محمد حسن",
+                    phone_1: "01234567890",
+                    phone_2: "01098765432",
+                    address: "شارع الحرية",
+                    governorate: "الإسكندرية",
+                    update_1: "غير مهتم",
+                    update_1_date: new Date().toISOString().split('T')[0],
+                    update_2: "غير مهتم",
+                    update_2_date: new Date().toISOString().split('T')[0],
+                    update_3: "معلق",
+                    update_3_date: new Date().toISOString().split('T')[0],
+                    sales_person: "خالد مصطفى",
+                    notes: "متابعة شهرياً",
+                    created_at: "2024-01-15T14:30:00Z",
+                    updated_at: new Date().toISOString()
+                }
+            ];
+        }
+        
+        // إغلاق القوائم المنسدلة عند النقر خارجها
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.update-dropdown')) {
+                document.querySelectorAll('.update-dropdown').forEach(d => {
+                    d.classList.remove('active');
+                });
+            }
+        });
+    </script>
+    
+    <!-- Theme Switch Script -->
+    <script>
+        // دالة لتغيير السمة (فاتح/غامق)
+        const themeSwitch = document.getElementById('themeSwitch');
+        
+        themeSwitch.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+        
+        // استعادة السمة المحفوظة
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            themeSwitch.checked = true;
+            document.body.classList.add('dark-mode');
+        }
+    </script>
+</body>
+</html>

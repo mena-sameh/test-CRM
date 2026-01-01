@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موقعي - الرئيسية</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;800&family=Almarai:wght@300;400;700;800&family=El+Messiri:wght@400;500;600;700&family=Changa:wght@300;400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&family=Amiri:wght@400;700&family=Lemonada:wght@300;400;500;600;700&family=Scheherazade+New:wght@400;700&family=Markazi+Text:wght@400;500;600;700&family=Harmattan:wght@400;700&family=Rakkas&family=Jomhuria&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Header Styles -->
+    <link rel="stylesheet" href="header-styles.css">
+</head>
+<body>
+    <!-- Live Header (المستورد من الإعدادات) -->
+    <header class="live-header top-header" id="liveHeader">
+        <div class="header-content">
+            <!-- Logo -->
+            <div class="header-logo" id="headerLogoContainer">
+                <img src="" alt="Logo" id="headerLogoImage" class="hidden">
+                <span id="headerLogoText" class="logo-text">موقعي</span>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="header-nav" id="headerNavigation">
+                <!-- Navigation items loaded dynamically -->
+            </nav>
+
+            <!-- Right Section -->
+            <div class="flex gap-3 flex-center">
+                <!-- Theme Switch -->
+                <div class="theme-switch-container" id="themeSwitchContainer">
+                    <label class="theme-switch">
+                        <input type="checkbox" id="themeSwitch" class="theme-switch__checkbox">
+                        <div class="theme-switch__container">
+                            <div class="theme-switch__circle-container">
+                                <div class="theme-switch__sun-moon-container">
+                                    <div class="theme-switch__moon">
+                                        <div class="theme-switch__spot"></div>
+                                        <div class="theme-switch__spot"></div>
+                                        <div class="theme-switch__spot"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="theme-switch__clouds"></div>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Notifications Module -->
+                <div class="notifications-module">
+                    <button class="notifications-btn" id="notificationsBtn">
+                        <i class="fas fa-bell"></i>
+                        <div class="notifications-badge" id="notificationsBadge">3</div>
+                    </button>
+                    
+                    <div class="notifications-panel" id="notificationsPanel">
+                        <div class="notifications-header">
+                            <div class="notifications-title">الإشعارات</div>
+                            <button class="mark-all-read">
+                                <i class="fas fa-check-double"></i>
+                                تعيين الكل كمقروء
+                            </button>
+                        </div>
+                        <div class="notifications-list" id="notificationsList">
+                            <!-- Notifications loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subscription Module -->
+                <div class="subscription-module">
+                    <button class="subscription-btn" id="subscriptionBtn">
+                        <i class="fas fa-crown"></i>
+                        <span>الاشتراك</span>
+                    </button>
+                    
+                    <div class="subscription-panel" id="subscriptionPanel">
+                        <div class="mb-4">
+                            <h4 class="mb-3"><i class="fas fa-crown"></i> حالة الاشتراك</h4>
+                            <div id="subscriptionDetails">
+                                <!-- Subscription details loaded dynamically -->
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-2">
+                            <button class="btn btn-primary flex-1" onclick="upgradeSubscription()">
+                                <i class="fas fa-arrow-up"></i>
+                                ترقية
+                            </button>
+                            <button class="btn btn-outline flex-1" onclick="contactSupport()">
+                                <i class="fas fa-headset"></i>
+                                دعم
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Menu -->
+                <div class="user-menu-module">
+                    <div class="user-btn" id="userBtn">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    
+                    <div class="user-dropdown" id="userDropdown">
+                        <!-- User menu items loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main style="padding: 20px; margin-top: var(--ds-header-height);">
+        <h1 style="font-family: var(--ds-font-heading); color: var(--ds-primary);">
+            مرحباً بك في موقعي
+        </h1>
+        
+        <div style="background: var(--ds-bg-surface); padding: 20px; border-radius: var(--ds-radius-lg); margin: 20px 0;">
+            <h2>المحتوى الرئيسي</h2>
+            <p>هذه صفحة تجريبية تستخدم الهيدر المخصص من نظام Layout.</p>
+            <p>جميع الألوان والخطوط والإعدادات مأخوذة من إعداداتك المحفوظة.</p>
+            
+            <div style="display: flex; gap: 20px; margin-top: 30px; flex-wrap: wrap;">
+                <div style="background: var(--ds-primary); color: white; padding: 20px; border-radius: var(--ds-radius-md); flex: 1; min-width: 200px;">
+                    <h3>اللون الأساسي</h3>
+                    <p>#4361ee</p>
+                </div>
+                <div style="background: var(--ds-secondary); color: white; padding: 20px; border-radius: var(--ds-radius-md); flex: 1; min-width: 200px;">
+                    <h3>اللون الثانوي</h3>
+                    <p>#3a0ca3</p>
+                </div>
+                <div style="background: var(--ds-gradient); color: white; padding: 20px; border-radius: var(--ds-radius-md); flex: 1; min-width: 200px;">
+                    <h3>Gradient</h3>
+                    <p>خطي من الأساسي إلى الثانوي</p>
+                </div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 40px;">
+            <h3>اختبار الخطوط:</h3>
+            <p style="font-family: var(--ds-font-primary); font-size: 1.2em;">
+                هذا النص مكتوب بالخط الأساسي: <strong>{DesignSystem.fonts.primary}</strong>
+            </p>
+            <p style="font-family: var(--ds-font-heading); font-size: 1.5em; color: var(--ds-primary);">
+                هذا العنوان مكتوب بخط العناوين: <strong>{DesignSystem.fonts.heading}</strong>
+            </p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background: var(--ds-bg-surface); padding: 20px; text-align: center; border-top: 1px solid var(--ds-border); margin-top: 40px;">
+        <p>© 2024 موقعي - جميع الحقوق محفوظة</p>
+        <p style="color: var(--ds-text-secondary); font-size: 0.9em;">
+            إصدار نظام Layout: {DesignSystem.version}
+        </p>
+    </footer>
+
+    <!-- Header Script -->
+    <script src="header-script.js"></script>
+    
+    <script>
+        // Functions for subscription panel
+        function upgradeSubscription() {
+            alert('جاري التوجيه لصفحة ترقية الاشتراك...');
+        }
+        
+        function contactSupport() {
+            alert('جاري فتح محادثة الدعم الفني...');
+        }
+        
+        // Add theme switch styles inline (simplified version)
+        const style = document.createElement('style');
+        style.textContent = `
+            .theme-switch {
+                --toggle-size: 15px;
+                --container-width: 5.625em;
+                --container-height: 2.5em;
+                --container-radius: 6.25em;
+                --container-light-bg: #3d7eae;
+                --container-night-bg: #1d1f2c;
+                --circle-container-diameter: 3.375em;
+                --sun-moon-diameter: 2.125em;
+                --sun-bg: #ecca2f;
+                --moon-bg: #c4c9d1;
+                --spot-color: #959db1;
+                --circle-container-offset: calc((var(--circle-container-diameter) - var(--container-height)) / 2 * -1);
+                --stars-color: #fff;
+                --clouds-color: #f3fdff;
+                --back-clouds-color: #aacadf;
+                --transition: 0.5s cubic-bezier(0, -0.02, 0.4, 1.25);
+                --circle-transition: 0.3s cubic-bezier(0, -0.02, 0.35, 1.17);
+                font-size: calc(var(--ds-theme-switch-size) * 1px) !important;
+            }
+            
+            .theme-switch__container {
+                width: var(--container-width);
+                height: var(--container-height);
+                background-color: var(--container-light-bg);
+                border-radius: var(--container-radius);
+                overflow: hidden;
+                cursor: pointer;
+                transition: var(--transition);
+                position: relative;
+                background-image: linear-gradient(to bottom, var(--container-light-bg) 0%, #5490c0 100%);
+            }
+            
+            .theme-switch__checkbox:checked + .theme-switch__container {
+                background-color: var(--container-night-bg);
+                background-image: linear-gradient(to bottom, var(--container-night-bg) 0%, #2d3142 100%);
+            }
+            
+            .theme-switch__checkbox {
+                display: none;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
